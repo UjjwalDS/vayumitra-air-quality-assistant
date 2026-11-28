@@ -168,7 +168,8 @@ export function buildSmoothCompanionSvg(tier = "unavailable", windSpeedKmh = nul
     height: sizePx,
     "aria-hidden": "true"
   });
-  svg.classList.add("vayubot-sprite");
+  svg.classList.add("vayubot-sprite", "relative", "z-10");
+  svg.style.overflow = "visible";
   svg.style.setProperty("--wind-duration", `${wind.durationSec}s`);
   svg.style.setProperty("--sway-duration", `${wind.swaySec}s`);
 
@@ -219,8 +220,8 @@ export function buildSmoothCompanionSvg(tier = "unavailable", windSpeedKmh = nul
   skyGroup.append(cloud1, cloud2, windLines);
   svg.appendChild(skyGroup);
 
-  // 2. Soft ground shadow
-  svg.appendChild(elSvg("ellipse", { cx: 60, cy: 110, rx: 24, ry: 4.5, fill: "#0F172A", opacity: "0.12" }));
+  // 2. Soft ground shadow (pulses as companion leaps out of frame)
+  svg.appendChild(elSvg("ellipse", { cx: 60, cy: 111, rx: 24, ry: 4.5, fill: "#0F172A", class: "vayu-shadow-pulse" }));
 
   // 3. Animated Companion Body Group
   const botGroup = elSvg("g", { class: `vayu-body-group ${t.animClass}` });
@@ -243,19 +244,23 @@ export function buildSmoothCompanionSvg(tier = "unavailable", windSpeedKmh = nul
   // Neck collar / scarf wrap
   botGroup.appendChild(elSvg("rect", { x: 44, y: 67, width: 32, height: 7, rx: 3.5, fill: t.scarfColor }));
 
-  // Left Arm (resting)
-  botGroup.appendChild(elSvg("rect", { x: 30, y: 73, width: 10, height: 21, rx: 5, fill: "#0F766E" }));
-  botGroup.appendChild(elSvg("circle", { cx: 35, cy: 93, r: 4, fill: "#CBD5E1" }));
+  // Left Arm (dancing rhythm)
+  const leftArm = elSvg("g", { class: "vayu-arm-left" });
+  leftArm.appendChild(elSvg("rect", { x: 29, y: 72, width: 10, height: 21, rx: 5, fill: "#0F766E" }));
+  leftArm.appendChild(elSvg("circle", { cx: 34, cy: 92, r: 4, fill: "#CBD5E1" }));
+  botGroup.appendChild(leftArm);
 
-  // Right Arm (friendly wave in clean air, or protective pose)
+  // Right Arm (friendly wave in clean air, or rhythmic dance)
   if (t.isWaving) {
     const waveArm = elSvg("g", { class: "vayubot-wave-arm" });
     waveArm.appendChild(elSvg("rect", { x: 80, y: 58, width: 10, height: 22, rx: 5, fill: "#14B8A6", transform: "rotate(22 85 75)" }));
     waveArm.appendChild(elSvg("circle", { cx: 91, cy: 56, r: 4.5, fill: "#F8FAFC" }));
     botGroup.appendChild(waveArm);
   } else {
-    botGroup.appendChild(elSvg("rect", { x: 80, y: 73, width: 10, height: 21, rx: 5, fill: "#0F766E" }));
-    botGroup.appendChild(elSvg("circle", { cx: 85, cy: 93, r: 4, fill: "#CBD5E1" }));
+    const rightArm = elSvg("g", { class: "vayu-arm-right" });
+    rightArm.appendChild(elSvg("rect", { x: 81, y: 72, width: 10, height: 21, rx: 5, fill: "#0F766E" }));
+    rightArm.appendChild(elSvg("circle", { cx: 86, cy: 92, r: 4, fill: "#CBD5E1" }));
+    botGroup.appendChild(rightArm);
   }
 
   // Antenna stem + glowing beacon orb

@@ -338,8 +338,8 @@
     <!-- ===================================================================== -->
     <section id="page-overview" class="page-view page-active space-y-6" aria-label="Overview and Live AQI">
       <!-- PRIMARY AQI + 8-BIT VAYUBOT + KPI DASHBOARD CARD -->
-      <div id="hero-dashboard-card" class="relative overflow-hidden rounded-xl bg-surface-container-lowest border border-outline-variant p-5 sm:p-6 shadow-xs">
-        <div id="hero-aqi-accent-bar" class="absolute top-0 left-0 right-0 h-1.5 bg-primary transition-colors"></div>
+      <div id="hero-dashboard-card" class="relative overflow-visible rounded-xl bg-surface-container-lowest border border-outline-variant p-5 sm:p-6 shadow-xs">
+        <div id="hero-aqi-accent-bar" class="absolute top-0 left-0 right-0 h-1.5 rounded-t-xl bg-primary transition-colors"></div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <!-- Column 1: Primary Gauge + 8-Bit VayuBot + Advisory -->
@@ -387,14 +387,17 @@
               <div
                 id="vayubot-stage"
                 aria-live="polite"
-                class="mt-3.5 p-3 rounded-xl border flex items-center gap-3.5 transition-colors bg-slate-100 border-slate-300"
+                class="mt-4 p-3 rounded-xl border flex items-center gap-4 transition-colors bg-slate-100 border-slate-300 overflow-visible"
               >
-                <div
+                <button
                   id="vayubot-sprite-box"
-                  class="relative w-24 h-24 rounded-xl border border-black/10 flex items-center justify-center overflow-hidden shrink-0 shadow-xs"
+                  type="button"
+                  title="Tap Vayu Companion to dance!"
+                  aria-label="Vayu Companion animation stage — tap to cheer"
+                  class="relative w-24 h-24 rounded-xl flex items-center justify-center overflow-visible shrink-0 cursor-pointer focus-visible:ring-2 focus-visible:ring-primary group"
                 >
-                  <!-- Animated SVG companion + wind clouds + mask injected by render.js -->
-                </div>
+                  <!-- Clipped sky & wind backdrop + out-of-box dancing SVG companion injected by render.js -->
+                </button>
                 <div class="min-w-0 flex-1 space-y-1">
                   <div class="flex flex-wrap items-center gap-1.5">
                     <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-600">Vayu Companion</span>

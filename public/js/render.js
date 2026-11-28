@@ -390,7 +390,12 @@ export function renderVayuBot(severityTier = "unavailable", windSpeedKmh = null,
 
   if (spriteBox) {
     spriteBox.replaceChildren();
-    spriteBox.style.background = theme.skyBg;
+
+    // Inner clipped sky backdrop so clouds/haze stay neatly framed while Vayu can leap & dance out of the box!
+    const skyBackdrop = document.createElement("div");
+    skyBackdrop.className = "absolute inset-0 rounded-xl overflow-hidden border border-black/10 shadow-xs";
+    skyBackdrop.style.background = theme.skyBg;
+
     for (let i = 0; i < theme.hazeCount; i++) {
       const mote = document.createElement("span");
       mote.className = "pixel-mote";
@@ -398,9 +403,21 @@ export function renderVayuBot(severityTier = "unavailable", windSpeedKmh = null,
       mote.style.left = `${(i * 11) % 34}px`;
       mote.style.backgroundColor = theme.accent;
       mote.style.animationDelay = `${(i * 0.38).toFixed(2)}s`;
-      spriteBox.appendChild(mote);
+      skyBackdrop.appendChild(mote);
     }
-    spriteBox.appendChild(buildSmoothCompanionSvg(severityTier, windSpeedKmh, 92));
+
+    const svg = buildSmoothCompanionSvg(severityTier, windSpeedKmh, 102);
+    spriteBox.append(skyBackdrop, svg);
+
+    // Interactive click-to-dance companion reaction
+    spriteBox.onclick = () => {
+      const bodyGrp = svg.querySelector(".vayu-body-group");
+      if (!bodyGrp) return;
+      bodyGrp.classList.remove("vayu-cheer-burst");
+      void bodyGrp.offsetWidth;
+      bodyGrp.classList.add("vayu-cheer-burst");
+      setTimeout(() => bodyGrp.classList.remove("vayu-cheer-burst"), 700);
+    };
   }
 
   if (statusBadge) {

@@ -236,6 +236,7 @@
 
   <!-- MAIN WORKSPACE -->
   <main id="main-content" class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-5">
+    <h1 class="sr-only">VayuMitra — AI ClearAir Companion Air Quality and Exposure Guidance</h1>
     <!-- SHARED LOCATION + LIVE CLOCK + LAST UPDATED BAR -->
     <section aria-label="Location and live update controls" class="flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-2.5 p-3 rounded-xl bg-surface-container-lowest border border-outline-variant shadow-xs">
       <div class="flex flex-wrap items-center gap-2 flex-1 min-w-0">
@@ -683,7 +684,7 @@
             </button>
           </div>
 
-          <div class="flex items-center gap-1.5 overflow-x-auto pb-1 text-[11px] custom-scroll">
+          <div id="chat-quick-prompts" class="flex items-center gap-1.5 overflow-x-auto pb-1 text-[11px] custom-scroll">
             <button
               type="button"
               data-prompt="Is it suitable to ventilate rooms outdoors right now?"

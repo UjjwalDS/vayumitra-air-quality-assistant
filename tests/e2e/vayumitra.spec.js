@@ -189,6 +189,10 @@ const MOCK_AQ_RESPONSE = {
       { phase: "Home & Bedroom Sanctuary", title: "Keep balcony gaps sealed", detail: "Run exhaust during cooking." },
       { phase: "School & Errand Transit", title: "Keep car AC on recirculate", detail: "Avoid gate idling." },
       { phase: "What to Skip Today", title: "Skip evening roadside walks", detail: "Avoid incense smoke." }
+    ],
+    quickPrompts: [
+      "When is the best window for kids to go out today?",
+      "How should we keep our bedroom air clean tonight?"
     ]
   }
 };
@@ -222,6 +226,10 @@ test.describe("VayuMitra Browser E2E Verification", () => {
     // Live clock & updated timestamp populated
     await expect(page.locator("#live-clock-text")).not.toHaveText("--:--:--");
     await expect(page.locator("#last-updated-text")).toContainText("Updated");
+
+    // Verify semantic H1 accessibility heading & persona quick prompts
+    await expect(page.locator("h1")).toHaveCount(1);
+    await expect(page.locator("#chat-quick-prompts")).toContainText("When is the best window for kids to go out today?");
 
     // Smooth Vector VayuBot sprite, wind pill, dynamic sky scene & rich companion playbook
     await expect(page.locator("#vayubot-sprite-box svg.vayubot-sprite")).toBeVisible();

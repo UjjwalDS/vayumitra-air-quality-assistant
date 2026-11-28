@@ -442,10 +442,11 @@ export function renderVayuBot(severityTier = "unavailable", windSpeedKmh = null,
   }
 }
 
-export function renderCompanionPlaybook(playbook) {
+export function renderCompanionPlaybook(playbook, onQuickPrompt) {
   const greetingEl = document.getElementById("companion-greeting-text");
   const windEl = document.getElementById("companion-wind-insight");
   const gridEl = document.getElementById("companion-playbook-grid");
+  const chipsRow = document.getElementById("chat-quick-prompts");
   if (!playbook || !gridEl) return;
 
   if (greetingEl) greetingEl.textContent = playbook.greeting || "";
@@ -461,6 +462,22 @@ export function renderCompanionPlaybook(playbook) {
     card.appendChild(el("div", "font-display text-xs font-bold text-slate-900 leading-snug", step.title));
     card.appendChild(el("p", "text-[11px] text-slate-600 leading-relaxed", step.detail));
     gridEl.appendChild(card);
+  }
+
+  // Update AI Assistant quick prompt chips dynamically for the active persona
+  if (chipsRow && Array.isArray(playbook.quickPrompts) && playbook.quickPrompts.length > 0 && typeof onQuickPrompt === "function") {
+    chipsRow.replaceChildren();
+    const allPrompts = [...playbook.quickPrompts, "What is the difference between AQI and PM2.5?"];
+    for (const q of allPrompts) {
+      const btn = el(
+        "button",
+        "quick-prompt-btn px-2.5 py-1.5 rounded-full bg-surface-container-low hover:bg-surface-container text-slate-700 whitespace-nowrap transition-colors border border-outline-variant/60",
+        q
+      );
+      btn.type = "button";
+      btn.addEventListener("click", () => onQuickPrompt(q));
+      chipsRow.appendChild(btn);
+    }
   }
 }
 

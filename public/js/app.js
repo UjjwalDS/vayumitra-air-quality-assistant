@@ -192,7 +192,7 @@ function renderAllFromState() {
   renderActionPlan(state.envData.actionPlan, state.envData.metadata);
   renderInterventions(state.envData.interventions, state.activeFilter);
   if (state.envData.companionPlaybook) {
-    renderCompanionPlaybook(state.envData.companionPlaybook);
+    renderCompanionPlaybook(state.envData.companionPlaybook, submitChatQuestion);
   }
   updateOverviewHighlights();
 
@@ -209,8 +209,9 @@ function renderAllFromState() {
 
   const chatCtx = document.getElementById("chat-context-subtitle");
   if (chatCtx) {
-    const modeTag = state.envData.metadata?.isDemo ? "Sample Profile" : "Live Forecast Context";
-    chatCtx.textContent = `${state.envData.location?.label || "Location"} • ${modeTag}`;
+    const modeTag = state.envData.metadata?.isDemo ? "Sample Profile" : "Live Context";
+    const personaName = state.envData.persona?.shortLabel || state.persona;
+    chatCtx.textContent = `${state.envData.location?.label || "Location"} • ${personaName} • ${modeTag}`;
   }
 }
 
@@ -799,6 +800,20 @@ function bindEvents() {
   });
 
   document.addEventListener("keydown", (e) => {
+    if (e.key === "Tab" && breatheModal && !breatheModal.classList.contains("hidden")) {
+      const focusables = breatheModal.querySelectorAll("button, [href], input, select, textarea, [tabindex]:not([tabindex='-1'])");
+      if (focusables.length > 0) {
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    }
     if (e.key === "Escape") {
       if (breatheModal && !breatheModal.classList.contains("hidden")) {
         closeBreatheModal();

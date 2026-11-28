@@ -1,0 +1,1304 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<meta content="web_standard" name="shell-type"/>
+<title>VayuMitra — Production Environmental Intelligence &amp; Exposure Defense Platform</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            primary: "#0F766E",
+            "primary-dark": "#0B554F",
+            "primary-light": "#14B8A6",
+            "primary-container": "#0F766E",
+            "on-primary-container": "#E6FFFA",
+            secondary: "#0D9488",
+            "secondary-container": "#CCFBF1",
+            "on-secondary-container": "#115E59",
+            surface: "#F8FAFC",
+            "surface-dim": "#E2E8F0",
+            "surface-container-lowest": "#FFFFFF",
+            "surface-container-low": "#F1F5F9",
+            "surface-container": "#E2E8F0",
+            "surface-container-high": "#CBD5E1",
+            "on-surface": "#0F172A",
+            "on-surface-variant": "#475569",
+            outline: "#94A3B8",
+            "outline-variant": "#E2E8F0",
+            error: "#DC2626",
+            "error-container": "#FEE2E2",
+            "on-error-container": "#991B1B",
+            warning: "#D97706",
+            "warning-container": "#FEF3C7",
+            "on-warning-container": "#92400E"
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+<style>
+    @layer base {
+      html, body { margin: 0; padding: 0; }
+      body { overscroll-behavior: none; }
+    }
+    .custom-scroll::-webkit-scrollbar { width: 5px; height: 5px; }
+    .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 4px; }
+    .custom-scroll::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+    @keyframes breatheGuide {
+      0%, 100% { transform: scale(1); border-color: rgba(15, 118, 110, 0.3); }
+      30% { transform: scale(1.35); border-color: rgba(15, 118, 110, 0.9); }
+      60% { transform: scale(1.35); border-color: rgba(13, 148, 136, 0.9); }
+    }
+    .animate-breathe-cycle { animation: breatheGuide 19s infinite ease-in-out; }
+    .high-contrast { filter: contrast(125%); }
+  </style>
+</head>
+<body class="bg-surface font-sans text-on-surface antialiased selection:bg-primary-light selection:text-white min-h-screen flex flex-col">
+<!-- TOP APP BAR -->
+<header class="sticky top-0 z-40 bg-surface-container-lowest/95 backdrop-blur-md border-b border-outline-variant shadow-xs">
+<!-- Severe Inversion Warning Ticker -->
+<div class="w-full bg-error-container/90 border-b border-error/20 text-on-error-container px-4 py-2 text-xs transition-all" id="smog-advisory-banner" role="alert">
+<div class="max-w-7xl mx-auto flex items-center justify-between gap-3">
+<div class="flex items-center gap-2 min-w-0">
+<span class="material-symbols-outlined text-error flex-shrink-0 text-base" style="font-variation-settings: 'FILL' 1;">warning</span>
+<p class="font-medium truncate sm:whitespace-normal">
+<span class="font-bold tracking-tight uppercase mr-1.5 px-1.5 py-0.5 rounded bg-error/15 text-error">Meteorological Alert</span>
+<strong>Winter Ground-Level Thermal Inversion Advisory:</strong> Planetary Boundary Layer compressed to ~185m. Severe trapping of vehicular &amp; combustion soot until 08:30 IST tomorrow.
+          </p>
+</div>
+<button aria-label="Dismiss alert" class="p-1 rounded hover:bg-error/20 text-on-error-container text-xs inline-flex items-center" onclick="document.getElementById('smog-advisory-banner').style.display='none'">
+<span class="material-symbols-outlined text-sm">close</span>
+</button>
+</div>
+</div>
+<!-- Main Navigation Header -->
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+<div class="flex items-center gap-6">
+<a class="flex items-center gap-2.5 group focus-visible:ring-2 focus-visible:ring-teal-600 rounded-lg" href="#">
+<div class="h-9 w-9 rounded-lg bg-primary text-white flex items-center justify-center font-display font-black text-lg shadow-sm">
+            V
+          </div>
+<div class="flex flex-col">
+<div class="flex items-center gap-1.5">
+<span class="font-display font-extrabold text-base tracking-tight text-on-surface">VayuMitra</span>
+<span class="px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold bg-primary/10 text-primary uppercase">v4.2-PRO</span>
+</div>
+<span class="text-[11px] text-on-surface-variant font-medium">Environmental Telemetry &amp; Exposure Defense</span>
+</div>
+</a>
+<!-- CPCB Telemetry Badge -->
+<div class="hidden xl:flex items-center gap-2 px-3 py-1 rounded-md bg-surface-container-low border border-outline-variant text-[11px] text-on-surface-variant font-mono">
+<span class="flex h-2 w-2 relative">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-75"></span>
+<span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-600"></span>
+</span>
+<span class="font-medium text-slate-800">CPCB CAAQMS Anand Vihar (BAM-1020)</span>
+<span class="text-slate-400">•</span>
+<span>17:45 IST (14m ago)</span>
+</div>
+</div>
+<!-- Navigation Tabs -->
+<nav aria-label="Primary Navigation" class="hidden md:flex items-center gap-1 text-xs font-semibold text-on-surface-variant">
+<a class="px-3 py-1.5 rounded-md bg-primary text-white shadow-xs focus-visible:ring-2 focus-visible:ring-teal-600" href="#">Air Quality &amp; Action Plan</a>
+<a class="px-3 py-1.5 rounded-md hover:text-on-surface hover:bg-surface-container-low transition-colors" href="#">Neighborhood Inversion Map</a>
+<a class="px-3 py-1.5 rounded-md hover:text-on-surface hover:bg-surface-container-low transition-colors" href="#">RWA Clean Air Circles</a>
+<a class="px-3 py-1.5 rounded-md hover:text-on-surface hover:bg-surface-container-low transition-colors" href="#">Purifier &amp; CADR Audit</a>
+</nav>
+<!-- Utility Toggles & Profile -->
+<div class="flex items-center gap-2 sm:gap-3">
+<!-- Scale Switcher -->
+<div aria-label="Standard Scale Selector" class="hidden sm:inline-flex p-0.5 rounded-md bg-surface-container-low border border-outline-variant text-[11px] font-mono" role="group">
+<button class="px-2 py-0.5 rounded bg-surface-container-lowest font-bold text-primary shadow-2xs">NAQI (India)</button>
+<button class="px-2 py-0.5 rounded text-on-surface-variant hover:text-on-surface">US-EPA</button>
+</div>
+<!-- WCAG Contrast Toggle -->
+<button class="p-1.5 rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low border border-outline-variant/60 text-xs flex items-center gap-1" id="contrast-toggle-btn" onclick="document.body.classList.toggle('high-contrast'); this.classList.toggle('bg-slate-200');" title="Toggle High Contrast Mode (WCAG AAA)">
+<span class="material-symbols-outlined text-base">contrast</span>
+<span class="text-[11px] font-mono hidden lg:inline">AAA</span>
+</button>
+<!-- Notifications -->
+<button aria-label="Sensor notifications" class="relative p-1.5 rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low border border-outline-variant/60">
+<span class="material-symbols-outlined text-base">notifications</span>
+<span class="absolute top-1 right-1 h-2 w-2 rounded-full bg-error"></span>
+</button>
+<!-- User Chip -->
+<div class="flex items-center gap-2 pl-2 border-l border-outline-variant">
+<img alt="Priya Sharma" class="w-7 h-7 rounded-full object-cover ring-1 ring-primary/30" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAQ1RCypwgmwm9XSPjm0feI_Qvm3IWcv3QV2G9SZ0gKaSQ0xYAVaWt581prelDMeGRSo4tfL310N2RbB76VlNdNFzmhcM8YFLXqP-Sxx3MEzveR-WJojVKebPLV7Mvc5sf0OsFwwFvkeBAYTQtju84IVy3sXbPYNf8hR9et_cKiyTp1UNMwP7yP8s22FcMBvW8OGiTpn_ctsG1X2__xYvB1CK6KmiVgiSjD7txScyI"/>
+<span class="text-xs font-semibold text-slate-800 hidden lg:inline">Priya S.</span>
+</div>
+</div>
+</div>
+</header>
+<!-- MAIN WRAPPER -->
+<main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+<!-- TOP TELEMETRY BAR & STATION CONTROLS -->
+<section class="flex flex-col gap-4">
+<div class="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 p-3.5 rounded-xl bg-surface-container-lowest border border-outline-variant shadow-xs">
+<!-- Location Picker -->
+<div class="flex flex-wrap items-center gap-3">
+<div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-surface-container-low border border-outline-variant text-xs text-on-surface">
+<span class="material-symbols-outlined text-base text-primary">location_on</span>
+<span class="font-bold text-slate-800">Station #DL-14 (Anand Vihar, East Delhi)</span>
+<span class="text-slate-400 font-mono text-[11px] hidden sm:inline">28.647°N, 77.315°E</span>
+</div>
+<div class="relative min-w-[240px]">
+<span class="material-symbols-outlined absolute left-2.5 top-2 text-slate-400 text-sm">search</span>
+<input class="w-full pl-8 pr-3 py-1.5 text-xs bg-surface-container-low border border-outline-variant rounded-lg focus:outline-none focus:ring-1 focus:ring-primary text-slate-800 placeholder:text-slate-400" placeholder="Change CPCB CAAQMS sensor or ward..." type="text"/>
+</div>
+</div>
+<!-- Mode Switcher & Quality Assurance Verification -->
+<div class="flex items-center justify-between sm:justify-end gap-3">
+<div aria-label="Interface Density" class="inline-flex p-1 rounded-lg bg-surface-container-low border border-outline-variant" role="tablist">
+<button aria-selected="true" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-surface-container-lowest text-primary shadow-2xs transition-all flex items-center gap-1.5" id="view-mode-studio" onclick="switchInterfaceMode('studio')" role="tab">
+<span class="material-symbols-outlined text-sm">analytics</span>
+<span>Studio View</span>
+</button>
+<button aria-selected="false" class="px-2.5 py-1 rounded-md text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all flex items-center gap-1.5" id="view-mode-handy" onclick="switchInterfaceMode('handy')" role="tab">
+<span class="material-symbols-outlined text-sm">splitscreen</span>
+<span>Handy Scan</span>
+</button>
+</div>
+<!-- Model Confidence Badge -->
+<div class="hidden lg:flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-teal-50 border border-teal-200 text-teal-800 text-[11px] font-mono font-medium" title="Atmospheric Chemistry Ensemble Model">
+<span class="material-symbols-outlined text-teal-600 text-sm">model_training</span>
+<span>WRF-Chem v4.2 • 84% Ensemble Confidence</span>
+</div>
+</div>
+</div>
+<!-- PRIMARY AQI & ATMOSPHERIC INVERSION DASHBOARD CARD -->
+<div class="relative overflow-hidden rounded-xl bg-surface-container-lowest border border-outline-variant p-6 shadow-xs">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+<!-- Column 1: Primary Gauge + Clinical Stress Action -->
+<div class="lg:col-span-4 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-outline-variant pb-6 lg:pb-0 lg:pr-6 gap-4">
+<div>
+<div class="flex items-center justify-between gap-2">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-bold bg-error-container text-error tracking-wide uppercase font-mono">
+<span class="material-symbols-outlined text-xs" style="font-variation-settings: 'FILL' 1;">emergency</span>
+                  Severe Air Episode
+                </span>
+<span class="text-[11px] font-mono text-slate-500">Method: Beta-Attenuation (CFR 40)</span>
+</div>
+<!-- Main AQI Value Block -->
+<div class="mt-3 flex items-baseline gap-4">
+<span class="font-display text-6xl font-extrabold tracking-tight text-slate-900 leading-none">342</span>
+<div class="flex flex-col">
+<span class="font-display text-lg font-bold text-error leading-tight">VERY POOR</span>
+<span class="text-xs text-slate-500">Indian NAQI Standard (0-500 scale)</span>
+</div>
+</div>
+<!-- Real Sensitive Groups Clinical Advisory -->
+<p class="mt-3 text-xs leading-relaxed text-slate-600 bg-surface-container-low p-2.5 rounded-lg border border-outline-variant/60">
+<strong class="text-slate-800">Respiratory Impact:</strong> Micro-particle trapping triggers respiratory illness on prolonged exposure. Asthmatics and pediatric demographics should avoid non-essential outdoor transit.
+              </p>
+</div>
+<!-- Legitimate Clinical Stress Relief Button -->
+<button class="w-full inline-flex items-center justify-between px-3.5 py-2.5 rounded-lg bg-teal-50 hover:bg-teal-100 border border-teal-200 text-teal-900 text-xs font-medium transition-all group focus-visible:ring-2 focus-visible:ring-teal-600" onclick="openBreatheModal()" type="button">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-teal-700 text-lg group-hover:scale-110 transition-transform">self_improvement</span>
+<div class="text-left">
+<div class="font-bold text-teal-950">Clinical Vagal Tone Exercise</div>
+<div class="text-[10px] text-teal-700">4-7-8 Respiratory Pacing for Acute Smog Anxiety (Indoor Filtered Air)</div>
+</div>
+</div>
+<span class="material-symbols-outlined text-teal-700 text-base">arrow_forward</span>
+</button>
+</div>
+<!-- Column 2: Granular Scientific Metrics Breakdown -->
+<div class="lg:col-span-8 flex flex-col gap-4">
+<!-- 6 Parameter Physical Metric Cluster -->
+<div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-2.5">
+<!-- PM2.5 -->
+<div class="p-2.5 rounded-lg bg-surface-container-low border border-outline-variant/60 flex flex-col justify-between">
+<div class="flex items-center justify-between text-slate-500 text-[11px]">
+<span>PM2.5</span>
+<span class="text-error font-bold font-mono">18.9x WHO</span>
+</div>
+<div class="my-1.5">
+<span class="font-mono text-xl font-bold text-slate-900">284</span>
+<span class="text-[10px] text-slate-500 font-mono">µg/m³</span>
+</div>
+<div class="text-[10px] text-slate-500">Fine Respirable Soot</div>
+</div>
+<!-- PM10 -->
+<div class="p-2.5 rounded-lg bg-surface-container-low border border-outline-variant/60 flex flex-col justify-between">
+<div class="flex items-center justify-between text-slate-500 text-[11px]">
+<span>PM10</span>
+<span class="text-amber-600 font-bold font-mono">9.1x WHO</span>
+</div>
+<div class="my-1.5">
+<span class="font-mono text-xl font-bold text-slate-900">412</span>
+<span class="text-[10px] text-slate-500 font-mono">µg/m³</span>
+</div>
+<div class="text-[10px] text-slate-500">Coarse Dust / Road Silt</div>
+</div>
+<!-- NO2 -->
+<div class="p-2.5 rounded-lg bg-surface-container-low border border-outline-variant/60 flex flex-col justify-between">
+<div class="flex items-center justify-between text-slate-500 text-[11px]">
+<span>NO₂</span>
+<span class="text-amber-600 font-bold font-mono">Moderate</span>
+</div>
+<div class="my-1.5">
+<span class="font-mono text-xl font-bold text-slate-900">68</span>
+<span class="text-[10px] text-slate-500 font-mono">µg/m³</span>
+</div>
+<div class="text-[10px] text-slate-500">Vehicular Combustion</div>
+</div>
+<!-- CO -->
+<div class="p-2.5 rounded-lg bg-surface-container-low border border-outline-variant/60 flex flex-col justify-between">
+<div class="flex items-center justify-between text-slate-500 text-[11px]">
+<span>CO</span>
+<span class="text-emerald-700 font-bold font-mono">Standard</span>
+</div>
+<div class="my-1.5">
+<span class="font-mono text-xl font-bold text-slate-900">2.8</span>
+<span class="text-[10px] text-slate-500 font-mono">mg/m³</span>
+</div>
+<div class="text-[10px] text-slate-500">8-Hr Moving Average</div>
+</div>
+<!-- Inversion Layer Height -->
+<div class="p-2.5 rounded-lg bg-surface-container-low border border-outline-variant/60 flex flex-col justify-between">
+<div class="flex items-center justify-between text-slate-500 text-[11px]">
+<span>Inversion Cap</span>
+<span class="text-error font-bold font-mono">Severe</span>
+</div>
+<div class="my-1.5">
+<span class="font-mono text-xl font-bold text-slate-900">185</span>
+<span class="text-[10px] text-slate-500 font-mono">m PBL</span>
+</div>
+<div class="text-[10px] text-slate-500">Trapped Ground Lid</div>
+</div>
+<!-- Wind Velocity & Dispersion -->
+<div class="p-2.5 rounded-lg bg-surface-container-low border border-outline-variant/60 flex flex-col justify-between">
+<div class="flex items-center justify-between text-slate-500 text-[11px]">
+<span>Surface Wind</span>
+<span class="text-slate-600 font-bold font-mono">Stagnant</span>
+</div>
+<div class="my-1.5">
+<span class="font-mono text-xl font-bold text-slate-900">2.1</span>
+<span class="text-[10px] text-slate-500 font-mono">km/h NW</span>
+</div>
+<div class="text-[10px] text-slate-500">Dispersion Stalled</div>
+</div>
+</div>
+<!-- 24-HOUR POLLUTION & INVERSION FORECAST BAR (ACCURATE TIMELINE) -->
+<div class="p-3.5 rounded-lg bg-surface-container-low border border-outline-variant/60 flex flex-col gap-2">
+<div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+<div class="flex items-center gap-2">
+<span class="font-semibold text-slate-800">24-Hour Boundary Layer &amp; Exposure Trajectory</span>
+<span class="text-[10px] text-slate-500 font-mono">IITD Atmospheric Physics Forecast</span>
+</div>
+<div class="flex items-center gap-3 text-[11px]">
+<span class="inline-flex items-center gap-1 text-emerald-700 font-medium">
+<span class="h-2 w-2 rounded-full bg-emerald-500"></span> Optimal Solar Window (12:30 - 15:00)
+                  </span>
+<span class="inline-flex items-center gap-1 text-error font-medium">
+<span class="h-2 w-2 rounded-full bg-error"></span> Severe Trapping Peak (19:00 - 23:00)
+                  </span>
+</div>
+</div>
+<!-- Interactive Timeline Bars -->
+<div class="grid grid-cols-8 gap-1.5 pt-1 text-center font-mono">
+<!-- 08:00 -->
+<div class="flex flex-col items-center gap-1">
+<div class="w-full bg-amber-400/80 rounded-t h-12 flex items-end justify-center pb-1 text-[10px] font-bold text-slate-900">260</div>
+<span class="text-[10px] text-slate-500">08:00</span>
+</div>
+<!-- 11:00 -->
+<div class="flex flex-col items-center gap-1">
+<div class="w-full bg-amber-300/80 rounded-t h-9 flex items-end justify-center pb-1 text-[10px] font-bold text-slate-900">190</div>
+<span class="text-[10px] text-slate-500">11:00</span>
+</div>
+<!-- 13:30 (Solar Window) -->
+<div class="flex flex-col items-center gap-1">
+<div class="w-full bg-emerald-400 rounded-t h-6 flex items-end justify-center pb-1 text-[10px] font-bold text-emerald-950 ring-1 ring-emerald-500">145</div>
+<span class="text-[10px] text-emerald-700 font-bold">13:30</span>
+</div>
+<!-- 16:00 -->
+<div class="flex flex-col items-center gap-1">
+<div class="w-full bg-amber-400/80 rounded-t h-10 flex items-end justify-center pb-1 text-[10px] font-bold text-slate-900">230</div>
+<span class="text-[10px] text-slate-500">16:00</span>
+</div>
+<!-- 18:00 (Current) -->
+<div class="flex flex-col items-center gap-1">
+<div class="w-full bg-error/80 rounded-t h-16 flex items-end justify-center pb-1 text-[10px] font-bold text-white ring-2 ring-slate-900">342</div>
+<span class="text-[10px] font-bold text-slate-900 underline">18:00*</span>
+</div>
+<!-- 21:00 (Peak Inversion) -->
+<div class="flex flex-col items-center gap-1">
+<div class="w-full bg-rose-700 rounded-t h-20 flex items-end justify-center pb-1 text-[10px] font-bold text-white">410</div>
+<span class="text-[10px] text-error font-bold">21:00</span>
+</div>
+<!-- 01:00 (Nocturnal Stall) -->
+<div class="flex flex-col items-center gap-1">
+<div class="w-full bg-rose-600 rounded-t h-18 flex items-end justify-center pb-1 text-[10px] font-bold text-white">380</div>
+<span class="text-[10px] text-slate-500">01:00</span>
+</div>
+<!-- 06:00 (Dawn Inversion) -->
+<div class="flex flex-col items-center gap-1">
+<div class="w-full bg-rose-700 rounded-t h-19 flex items-end justify-center pb-1 text-[10px] font-bold text-white">395</div>
+<span class="text-[10px] text-slate-500">06:00</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- PERSONA SELECTOR STRIP (WORKING INTERACTIVE STATE) -->
+<div class="mt-6 pt-4 border-t border-outline-variant flex flex-col md:flex-row items-start md:items-center justify-between gap-3">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-base">manage_accounts</span>
+<span class="text-xs font-bold text-slate-800 uppercase tracking-wider">Household Risk Persona:</span>
+</div>
+<div aria-label="Select Family Risk Persona" class="flex flex-wrap items-center gap-2" role="radiogroup">
+<button aria-checked="true" class="persona-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-primary text-white shadow-2xs transition-all flex items-center gap-1.5" id="persona-btn-family" onclick="setRiskPersona('family')" role="radio">
+<span class="material-symbols-outlined text-sm">child_care</span>
+<span>Family with Toddlers (2y &amp; 6y)</span>
+</button>
+<button aria-checked="false" class="persona-tab px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 bg-surface-container-low hover:bg-surface-container transition-all flex items-center gap-1.5" id="persona-btn-elderly" onclick="setRiskPersona('elderly')" role="radio">
+<span class="material-symbols-outlined text-sm">elderly</span>
+<span>Elderly &amp; Asthmatic Care</span>
+</button>
+<button aria-checked="false" class="persona-tab px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 bg-surface-container-low hover:bg-surface-container transition-all flex items-center gap-1.5" id="persona-btn-commuter" onclick="setRiskPersona('commuter')" role="radio">
+<span class="material-symbols-outlined text-sm">two_wheeler</span>
+<span>Two-Wheeler Commuter</span>
+</button>
+<button aria-checked="false" class="persona-tab px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 bg-surface-container-low hover:bg-surface-container transition-all flex items-center gap-1.5" id="persona-btn-rwa" onclick="setRiskPersona('rwa')" role="radio">
+<span class="material-symbols-outlined text-sm">apartment</span>
+<span>RWA / Society Secretary</span>
+</button>
+</div>
+</div>
+</div>
+</section>
+<!-- TWO-COLUMN PRODUCTION WORKSPACE (12-COL DESKTOP) -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+<!-- LEFT WORKSPACE: CHRONOLOGICAL PLAN & EXPANDABLE AI AUDIT CARDS (7-8 COLS) -->
+<div class="lg:col-span-8 flex flex-col gap-6">
+<!-- SECTION 1: CHRONOLOGICAL 24-HOUR ACTION PLAN -->
+<section class="p-6 rounded-xl bg-surface-container-lowest border border-outline-variant shadow-xs">
+<div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-outline-variant">
+<div class="flex items-center gap-2.5">
+<div class="h-8 w-8 rounded-lg bg-teal-100 text-teal-800 flex items-center justify-center">
+<span class="material-symbols-outlined text-lg">calendar_clock</span>
+</div>
+<div>
+<h2 class="font-display text-base font-bold text-slate-900">Chronological Hourly Exposure Mitigation Plan</h2>
+<p class="text-xs text-slate-500">Synchronized with Anand Vihar planetary boundary layer thermal dynamics</p>
+</div>
+</div>
+<span class="px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-surface-container-low text-slate-700 border border-outline-variant">
+              Model Sync: 17:45 IST
+            </span>
+</div>
+<!-- Chronological Timeline List -->
+<div class="mt-4 space-y-3.5">
+<!-- Block 1: Morning Inversion Commute -->
+<div class="p-3.5 rounded-lg bg-surface-container-low/70 border-l-4 border-error hover:bg-surface-container-low transition-colors">
+<div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+<div class="flex items-center gap-2">
+<span class="font-mono font-bold text-slate-900">07:00 – 09:30</span>
+<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-error/10 text-error uppercase">High Inversion Danger</span>
+</div>
+<span class="text-slate-500 text-[11px] font-mono">Surface Temp: 11°C • Wind: 1.2 km/h</span>
+</div>
+<h3 class="font-bold text-sm text-slate-900 mt-1">Morning Peak &amp; Transit Protocol</h3>
+<p class="text-xs text-slate-600 mt-1 leading-relaxed">
+                Ground-level particulate remains severely trapped below 150m. Strictly cancel outdoor morning jogs or toddler stroller walks. For school runs, use sealed Metro or car cabin with HEPA recirc turned ON before ignition.
+              </p>
+</div>
+<!-- Block 2: Solar Window (OPTIMAL ACTIVITY) -->
+<div class="p-3.5 rounded-lg bg-teal-50/60 border-l-4 border-emerald-600 hover:bg-teal-50 transition-colors">
+<div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+<div class="flex items-center gap-2">
+<span class="font-mono font-bold text-slate-900">12:30 – 15:00</span>
+<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800 uppercase">Optimal Activity Window</span>
+</div>
+<span class="text-emerald-800 text-[11px] font-mono">PBL Height: ~520m (Solar Dilution)</span>
+</div>
+<h3 class="font-bold text-sm text-slate-900 mt-1">Ventilated Errands &amp; Regulated Play Slot</h3>
+<p class="text-xs text-slate-600 mt-1 leading-relaxed">
+                Peak solar radiation temporarily destabilizes thermal inversion, lifting particulate canopy and reducing ambient concentration by ~45%. Safe window for essential outdoor market errands, grocery stocking, and brisk school recess.
+              </p>
+</div>
+<!-- Block 3: Sunset Transition & Sealing -->
+<div class="p-3.5 rounded-lg bg-surface-container-low/70 border-l-4 border-amber-500 hover:bg-surface-container-low transition-colors">
+<div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+<div class="flex items-center gap-2">
+<span class="font-mono font-bold text-slate-900">16:30 – 19:00</span>
+<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800 uppercase">Thermal Re-Inversion</span>
+</div>
+<span class="text-slate-500 text-[11px] font-mono">Rapid Radiative Cooling</span>
+</div>
+<h3 class="font-bold text-sm text-slate-900 mt-1">Evening Threshold Lockdown</h3>
+<p class="text-xs text-slate-600 mt-1 leading-relaxed">
+                As sunlight recedes, ground air chills rapidly, pushing pollutants downward into dense breathing zones. Seal east/north exterior doors and window gaskets prior to 17:00 before ambient concentrations spike beyond 320 µg/m³.
+              </p>
+</div>
+<!-- Block 4: Domestic Kitchen Control -->
+<div class="p-3.5 rounded-lg bg-surface-container-low/70 border-l-4 border-primary hover:bg-surface-container-low transition-colors">
+<div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+<div class="flex items-center gap-2">
+<span class="font-mono font-bold text-slate-900">19:30 – 21:30</span>
+<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-teal-100 text-teal-800 uppercase">Indoor Source Control</span>
+</div>
+<span class="text-slate-500 text-[11px] font-mono">Kitchen VOC Prevention</span>
+</div>
+<h3 class="font-bold text-sm text-slate-900 mt-1">Cooking Source Management</h3>
+<p class="text-xs text-slate-600 mt-1 leading-relaxed">
+                Prevent internal particulate compounding. Operate kitchen range hood on high 5 mins prior to ignition. Avoid deep mustard-oil frying or dry chili tempering without continuous mechanical exhaust to prevent VOC accumulation in sealed homes.
+              </p>
+</div>
+<!-- Block 5: Nighttime Sanctuary -->
+<div class="p-3.5 rounded-lg bg-surface-container-low/70 border-l-4 border-indigo-500 hover:bg-surface-container-low transition-colors">
+<div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+<div class="flex items-center gap-2">
+<span class="font-mono font-bold text-slate-900">22:00 – 06:30</span>
+<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-indigo-100 text-indigo-800 uppercase">Restorative Sanctuary</span>
+</div>
+<span class="text-slate-500 text-[11px] font-mono">Target: &lt;15 µg/m³ Alveolar Rest</span>
+</div>
+<h3 class="font-bold text-sm text-slate-900 mt-1">Overnight HEPA Bedroom Purge</h3>
+<p class="text-xs text-slate-600 mt-1 leading-relaxed">
+                Perform a 45-minute Turbo HEPA purge with closed bedroom door at 21:45. Drop purifier fan speed to Whisper/Silent mode (&lt;32 dB) for non-disruptive deep sleep while keeping internal particulate below WHO benchmarks.
+              </p>
+</div>
+</div>
+</section>
+<!-- SECTION 2: EVIDENCE-BACKED AI DEFENSE INTERVENTIONS -->
+<section class="flex flex-col gap-4">
+<div class="flex flex-wrap items-center justify-between gap-3">
+<div>
+<h2 class="font-display text-base font-bold text-slate-900">Defensible Exposure Mitigation Interventions</h2>
+<p class="text-xs text-slate-500">Evaluated against standard micro-environment aerosol exposure models (WHO 2021 &amp; LBNL)</p>
+</div>
+<!-- Filter tabs -->
+<div class="inline-flex p-1 rounded-lg bg-surface-container-low border border-outline-variant text-xs">
+<button class="filter-btn px-2.5 py-1 rounded-md font-semibold bg-surface-container-lowest text-primary shadow-2xs" onclick="filterInterventions('all')">All (3)</button>
+<button class="filter-btn px-2.5 py-1 rounded-md text-slate-600 hover:text-slate-900" onclick="filterInterventions('routine')">Routines</button>
+<button class="filter-btn px-2.5 py-1 rounded-md text-slate-600 hover:text-slate-900" onclick="filterInterventions('sanctuary')">Sanctuary</button>
+<button class="filter-btn px-2.5 py-1 rounded-md text-slate-600 hover:text-slate-900" onclick="filterInterventions('civic')">Civic Action</button>
+</div>
+</div>
+<!-- Dynamic Interventions Grid -->
+<div class="grid grid-cols-1 gap-4" id="interventions-container">
+<!-- INTERVENTION CARD 1 -->
+<article class="intervention-card routine p-5 rounded-xl bg-surface-container-lowest border border-outline-variant shadow-xs flex flex-col gap-4">
+<div class="flex flex-wrap items-center justify-between gap-2">
+<div class="flex items-center gap-2">
+<span class="px-2 py-0.5 rounded text-[10px] font-bold font-mono bg-error-container text-error uppercase">Critical Priority</span>
+<span class="text-xs text-slate-500">• Optimal Timing: 12:30 – 14:45 IST</span>
+</div>
+<span class="px-2 py-0.5 rounded bg-teal-50 border border-teal-200 text-teal-800 text-[11px] font-mono font-medium">
+                  Confidence: High (94%)
+                </span>
+</div>
+<div>
+<h3 class="font-display text-sm font-bold text-slate-900">
+                  Reschedule Toddler Recess &amp; Play to Midday Solar Boundary Lift Window
+                </h3>
+<p class="text-xs text-slate-600 mt-1 leading-relaxed">
+                  Moving children's outdoor activity from early morning (07:30) or late afternoon (17:30) to the 13:00 solar heating window reduces daily inhaled micro-particle dose by ~65% due to vertical thermal buoyancy dispersion.
+                </p>
+</div>
+<!-- Defensible Impact Gauge -->
+<div class="p-3 rounded-lg bg-surface-container-low border border-outline-variant/60 flex flex-col gap-2">
+<div class="flex items-center justify-between text-xs">
+<span class="font-semibold text-slate-800">Estimated PM2.5 Intake Mitigation:</span>
+<span class="font-mono font-bold text-primary">55% – 70% Inhaled Dose Reduction</span>
+</div>
+<div class="w-full bg-slate-200 rounded-full h-2">
+<div class="bg-primary h-2 rounded-full" style="width: 65%"></div>
+</div>
+<div class="flex items-center justify-between text-[11px] text-slate-500">
+<span>Effort: Schedule Adaptation</span>
+<span>Cost: ₹0</span>
+<span>Impact: Highest Alveolar Protection</span>
+</div>
+</div>
+<!-- Expandable Scientific Rationale -->
+<div class="border-t border-outline-variant pt-3">
+<button aria-controls="rationale-1" aria-expanded="false" class="text-xs font-semibold text-primary hover:text-teal-900 flex items-center justify-between w-full" onclick="toggleRationale('rationale-1')">
+<span class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-sm">science</span>
+<span>View Scientific Methodology, Assumptions &amp; Benchmark Reference</span>
+</span>
+<span class="material-symbols-outlined text-sm" id="rationale-1-icon">expand_more</span>
+</button>
+<div class="hidden mt-2 p-3 rounded-md bg-surface-container-low text-[11px] text-slate-600 space-y-1.5 font-mono leading-relaxed" id="rationale-1">
+<div><strong>Reference:</strong> WHO Air Quality Guidelines (2021) &amp; IMD Delhi Planetary Boundary Layer (PBL) Sonde Observations.</div>
+<div><strong>Assumptions:</strong> Baseline minute-ventilation for 6-year-old active child (~14.5 L/min). Ambient PM2.5 differential: 340 µg/m³ at 08:00 vs 135 µg/m³ at 13:30.</div>
+<div><strong>Limitations:</strong> Precipitation or heavy cloud cover suppresses midday thermal boundary lift. Check current wind speed before departure.</div>
+</div>
+</div>
+</article>
+<!-- INTERVENTION CARD 2 -->
+<article class="intervention-card sanctuary p-5 rounded-xl bg-surface-container-lowest border border-outline-variant shadow-xs flex flex-col gap-4">
+<div class="flex flex-wrap items-center justify-between gap-2">
+<div class="flex items-center gap-2">
+<span class="px-2 py-0.5 rounded text-[10px] font-bold font-mono bg-teal-100 text-teal-800 uppercase">Recommended</span>
+<span class="text-xs text-slate-500">• Setup Time: 10 mins (Daily at 16:30)</span>
+</div>
+<span class="px-2 py-0.5 rounded bg-teal-50 border border-teal-200 text-teal-800 text-[11px] font-mono font-medium">
+                  Confidence: High (91%)
+                </span>
+</div>
+<div>
+<h3 class="font-display text-sm font-bold text-slate-900">
+                  Deploy Balcony Threshold Damp-Towel Barrier to Block Infiltration Drafts
+                </h3>
+<p class="text-xs text-slate-600 mt-1 leading-relaxed">
+                  Cold outdoor air drafts carry dense soot underneath unsealed sliding balcony doors. Positioning rolled damp micro-fiber towels at threshold seals prevents infiltration drafts when ambient air cools rapidly after twilight.
+                </p>
+</div>
+<!-- Defensible Impact Gauge -->
+<div class="p-3 rounded-lg bg-surface-container-low border border-outline-variant/60 flex flex-col gap-2">
+<div class="flex items-center justify-between text-xs">
+<span class="font-semibold text-slate-800">Unfiltered Infiltration Reduction:</span>
+<span class="font-mono font-bold text-primary">30% – 42% Air Leakage Reduction</span>
+</div>
+<div class="w-full bg-slate-200 rounded-full h-2">
+<div class="bg-primary h-2 rounded-full" style="width: 38%"></div>
+</div>
+<div class="flex items-center justify-between text-[11px] text-slate-500">
+<span>Materials: 2 Standard Microfiber Towels</span>
+<span>Cost: ~₹150</span>
+<span>CADR Efficiency Multiplier: +1.4x</span>
+</div>
+</div>
+<!-- Expandable Scientific Rationale -->
+<div class="border-t border-outline-variant pt-3">
+<button aria-controls="rationale-2" aria-expanded="false" class="text-xs font-semibold text-primary hover:text-teal-900 flex items-center justify-between w-full" onclick="toggleRationale('rationale-2')">
+<span class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-sm">science</span>
+<span>View Scientific Methodology, Assumptions &amp; Benchmark Reference</span>
+</span>
+<span class="material-symbols-outlined text-sm" id="rationale-2-icon">expand_more</span>
+</button>
+<div class="hidden mt-2 p-3 rounded-md bg-surface-container-low text-[11px] text-slate-600 space-y-1.5 font-mono leading-relaxed" id="rationale-2">
+<div><strong>Reference:</strong> Lawrence Berkeley National Laboratory (LBNL) Residential Air Infiltration &amp; Passive Sealing Benchmarks.</div>
+<div><strong>Assumptions:</strong> Apartment volume ~110 m³, window perimeter gap ratio 0.04m²/envelope area under 2.5 Pa stack pressure differential.</div>
+<div><strong>Limitations:</strong> Must be combined with active HEPA recirculation; barrier alone does not capture internally generated VOCs.</div>
+</div>
+</div>
+</article>
+<!-- INTERVENTION CARD 3 -->
+<article class="intervention-card civic p-5 rounded-xl bg-surface-container-lowest border border-outline-variant shadow-xs flex flex-col gap-4">
+<div class="flex flex-wrap items-center justify-between gap-2">
+<div class="flex items-center gap-2">
+<span class="px-2 py-0.5 rounded text-[10px] font-bold font-mono bg-blue-100 text-blue-800 uppercase">Community Civic</span>
+<span class="text-xs text-slate-500">• Cluster Size: 4 Apartment Units</span>
+</div>
+<span class="px-2 py-0.5 rounded bg-teal-50 border border-teal-200 text-teal-800 text-[11px] font-mono font-medium">
+                  Confidence: Moderate (82%)
+                </span>
+</div>
+<div>
+<h3 class="font-display text-sm font-bold text-slate-900">
+                  Establish Shared Multi-Family EV School Transit Pool for Sector 14
+                </h3>
+<p class="text-xs text-slate-600 mt-1 leading-relaxed">
+                  Combustion vehicles idling at school pickup zones concentrate diesel exhaust at toddler respiratory heights (0.8m - 1.1m). Pooling 4 families into a single electric shuttle eliminates localized tailpipe emissions during inversion hours.
+                </p>
+</div>
+<!-- Defensible Impact Gauge -->
+<div class="p-3 rounded-lg bg-surface-container-low border border-outline-variant/60 flex flex-col gap-2">
+<div class="flex items-center justify-between text-xs">
+<span class="font-semibold text-slate-800">Direct Gate Exhaust Avoided:</span>
+<span class="font-mono font-bold text-primary">~210g Coarse/Fine Soot / Week</span>
+</div>
+<div class="w-full bg-slate-200 rounded-full h-2">
+<div class="bg-primary h-2 rounded-full" style="width: 78%"></div>
+</div>
+<div class="flex items-center justify-between text-[11px] text-slate-500">
+<span>Vehicles Off Drop Gate: 3 per morning</span>
+<span>Gate PM2.5 Micro-Zone Benefit: Significant</span>
+</div>
+</div>
+<!-- Expandable Scientific Rationale -->
+<div class="border-t border-outline-variant pt-3">
+<button aria-controls="rationale-3" aria-expanded="false" class="text-xs font-semibold text-primary hover:text-teal-900 flex items-center justify-between w-full" onclick="toggleRationale('rationale-3')">
+<span class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-sm">science</span>
+<span>View Scientific Methodology, Assumptions &amp; Benchmark Reference</span>
+</span>
+<span class="material-symbols-outlined text-sm" id="rationale-3-icon">expand_more</span>
+</button>
+<div class="hidden mt-2 p-3 rounded-md bg-surface-container-low text-[11px] text-slate-600 space-y-1.5 font-mono leading-relaxed" id="rationale-3">
+<div><strong>Reference:</strong> Central Road Research Institute (CRRI) Idling Emission Factors at NCR Academic Gateways.</div>
+<div><strong>Assumptions:</strong> Average 18-minute cold-start idling per passenger vehicle during school morning gate queues.</div>
+<div><strong>Limitations:</strong> Dependent on cluster member punctuality and EV availability.</div>
+</div>
+</div>
+</article>
+</div>
+</section>
+</div>
+<!-- RIGHT WORKSPACE: CHECKLIST & ASK VAYUMITRA AI ASSISTANT (4-5 COLS) -->
+<div class="lg:col-span-4 flex flex-col gap-6">
+<!-- SECTION 3: DAILY EXPOSURE DEFENSE CHECKLIST (INTERACTIVE RECALCULATING) -->
+<section class="p-5 rounded-xl bg-surface-container-lowest border border-outline-variant shadow-xs flex flex-col gap-4">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-xl">fact_check</span>
+<h2 class="font-display text-sm font-bold text-slate-900">Daily Exposure Defense Audit</h2>
+</div>
+<span class="px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-teal-100 text-teal-800">
+              Sector Top 8%
+            </span>
+</div>
+<!-- Dynamic Score Card -->
+<div class="p-3.5 rounded-lg bg-surface-container-low border border-outline-variant/60 flex flex-col gap-2.5">
+<div class="flex items-baseline justify-between">
+<span class="text-xs font-semibold text-slate-700">Household Defense Score:</span>
+<span class="font-mono text-xl font-extrabold text-primary" id="defense-score-display">82 / 100</span>
+</div>
+<div class="w-full bg-slate-200 rounded-full h-2.5 overflow-hidden">
+<div class="bg-primary h-2.5 rounded-full transition-all duration-300" id="defense-progress-bar" style="width: 82%"></div>
+</div>
+<div class="flex items-center justify-between text-[11px] text-slate-500">
+<span id="defense-status-text">Status: <strong class="text-emerald-700 font-semibold">Resilient Sanctuary</strong></span>
+<span id="defense-pending-text">1 defense action pending</span>
+</div>
+</div>
+<!-- Interactive Action Checkbox Items -->
+<div class="space-y-2.5 text-xs" id="checklist-container">
+<label class="flex items-start gap-2.5 p-2.5 rounded-lg bg-surface-container-low/60 hover:bg-surface-container-low transition-colors cursor-pointer border border-transparent hover:border-outline-variant">
+<input checked="" class="defense-check mt-0.5 h-4 w-4 rounded border-slate-300 text-primary focus:ring-teal-600 accent-primary cursor-pointer" data-weight="25" onchange="calculateDefenseScore()" type="checkbox"/>
+<div class="flex-1 flex flex-col">
+<span class="font-medium text-slate-900">Bedrooms sealed &amp; HEPA pre-filter run complete</span>
+<span class="text-[10px] text-teal-700 font-mono">+25 Protection pts (Active)</span>
+</div>
+</label>
+<label class="flex items-start gap-2.5 p-2.5 rounded-lg bg-surface-container-low/60 hover:bg-surface-container-low transition-colors cursor-pointer border border-transparent hover:border-outline-variant">
+<input checked="" class="defense-check mt-0.5 h-4 w-4 rounded border-slate-300 text-primary focus:ring-teal-600 accent-primary cursor-pointer" data-weight="25" onchange="calculateDefenseScore()" type="checkbox"/>
+<div class="flex-1 flex flex-col">
+<span class="font-medium text-slate-900">Kids equipped with certified child-fit N95</span>
+<span class="text-[10px] text-teal-700 font-mono">+25 Protection pts (Active)</span>
+</div>
+</label>
+<label class="flex items-start gap-2.5 p-2.5 rounded-lg bg-surface-container-low/60 hover:bg-surface-container-low transition-colors cursor-pointer border border-transparent hover:border-outline-variant">
+<input checked="" class="defense-check mt-0.5 h-4 w-4 rounded border-slate-300 text-primary focus:ring-teal-600 accent-primary cursor-pointer" data-weight="20" onchange="calculateDefenseScore()" type="checkbox"/>
+<div class="flex-1 flex flex-col">
+<span class="font-medium text-slate-900">Balcony perimeter towel seal applied before 17:00</span>
+<span class="text-[10px] text-teal-700 font-mono">+20 Protection pts (Active)</span>
+</div>
+</label>
+<label class="flex items-start gap-2.5 p-2.5 rounded-lg bg-surface-container-low/60 hover:bg-surface-container-low transition-colors cursor-pointer border border-transparent hover:border-outline-variant">
+<input checked="" class="defense-check mt-0.5 h-4 w-4 rounded border-slate-300 text-primary focus:ring-teal-600 accent-primary cursor-pointer" data-weight="12" onchange="calculateDefenseScore()" type="checkbox"/>
+<div class="flex-1 flex flex-col">
+<span class="font-medium text-slate-900">Indoor cooking exhaust utilized during dinner prep</span>
+<span class="text-[10px] text-teal-700 font-mono">+12 Protection pts (Active)</span>
+</div>
+</label>
+<label class="flex items-start gap-2.5 p-2.5 rounded-lg bg-surface-container-low/60 hover:bg-surface-container-low transition-colors cursor-pointer border border-transparent hover:border-outline-variant">
+<input class="defense-check mt-0.5 h-4 w-4 rounded border-slate-300 text-primary focus:ring-teal-600 accent-primary cursor-pointer" data-weight="18" onchange="calculateDefenseScore()" type="checkbox"/>
+<div class="flex-1 flex flex-col">
+<span class="font-medium text-slate-900">Pre-bed 45-min Turbo HEPA cycle configured</span>
+<span class="text-[10px] text-slate-500 font-mono">+18 Protection pts pending</span>
+</div>
+</label>
+</div>
+<!-- Streak Badge -->
+<div class="p-2.5 rounded-lg bg-teal-50 border border-teal-200 flex items-center justify-between text-xs">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-teal-700 text-lg" style="font-variation-settings: 'FILL' 1;">verified</span>
+<div>
+<span class="font-bold text-teal-950">6-Day Inversion Defense Streak</span>
+<div class="text-[10px] text-teal-700">Zero critical unmitigated peak exposures</div>
+</div>
+</div>
+<span class="px-2 py-0.5 rounded font-mono font-bold text-teal-900 bg-teal-200/60 text-[10px]">VERIFIED</span>
+</div>
+</section>
+<!-- SECTION 4: ASK VAYUMITRA CONTEXT-AWARE AI ASSISTANT -->
+<section class="p-5 rounded-xl bg-surface-container-lowest border border-outline-variant shadow-xs flex flex-col gap-3.5">
+<div class="flex items-center justify-between pb-2 border-b border-outline-variant">
+<div class="flex items-center gap-2">
+<div class="h-6 w-6 rounded bg-primary text-white flex items-center justify-center">
+<span class="material-symbols-outlined text-sm">smart_toy</span>
+</div>
+<div>
+<h2 class="font-display text-sm font-bold text-slate-900">Ask VayuMitra AI Assistant</h2>
+<div class="text-[10px] text-slate-500 font-mono">Telemetry Context: Anand Vihar Station #DL-14</div>
+</div>
+</div>
+<button class="text-slate-400 hover:text-slate-600 p-1 rounded" onclick="resetChat()" title="Clear Chat">
+<span class="material-symbols-outlined text-base">refresh</span>
+</button>
+</div>
+<!-- Quick Suggestion Prompt Chips -->
+<div class="flex items-center gap-1.5 overflow-x-auto pb-1 text-[11px] custom-scroll">
+<button class="px-2.5 py-1 rounded-full bg-surface-container-low hover:bg-surface-container text-slate-700 whitespace-nowrap transition-colors border border-outline-variant/60" onclick="sendQuickPrompt('Is it safe to air out rooms now?')">
+              Safe to ventilate now?
+            </button>
+<button class="px-2.5 py-1 rounded-full bg-surface-container-low hover:bg-surface-container text-slate-700 whitespace-nowrap transition-colors border border-outline-variant/60" onclick="sendQuickPrompt('When should kids play outdoors?')">
+              Best outdoor play hour?
+            </button>
+<button class="px-2.5 py-1 rounded-full bg-surface-container-low hover:bg-surface-container text-slate-700 whitespace-nowrap transition-colors border border-outline-variant/60" onclick="sendQuickPrompt('N95 vs cloth mask for cycling?')">
+              N95 vs cloth mask?
+            </button>
+</div>
+<!-- Chat Stream Messages Container -->
+<div class="space-y-3 max-h-[300px] overflow-y-auto pr-1 text-xs custom-scroll" id="chat-messages-container">
+<!-- Default User Message -->
+<div class="flex flex-col items-end gap-1">
+<div class="max-w-[88%] p-3 rounded-xl rounded-tr-xs bg-primary text-white leading-relaxed">
+                Is it safe to open our living room balcony door at 18:00 for fresh air circulation?
+              </div>
+<span class="text-[10px] text-slate-400 font-mono">17:58 IST • Sent</span>
+</div>
+<!-- Default AI Response with Rigorous Evidence -->
+<div class="flex flex-col items-start gap-1">
+<div class="max-w-[96%] p-3.5 rounded-xl rounded-tl-xs bg-surface-container-low text-slate-800 leading-relaxed border-l-4 border-error space-y-2">
+<div class="flex items-center justify-between text-[10px] font-mono">
+<span class="text-error font-bold uppercase flex items-center gap-1">
+<span class="material-symbols-outlined text-xs">block</span> Severe Inversion Risk
+                  </span>
+<span class="text-slate-500">Confidence: 96%</span>
+</div>
+<p>
+<strong>Negative. Keep windows firmly sealed.</strong> Local surface PM2.5 in Anand Vihar is currently surging at <strong>284 µg/m³</strong> and projected to reach ~410 µg/m³ by 21:00 as planetary boundary layer collapses to 185m.
+                </p>
+<p class="text-slate-600">
+                  Opening the balcony even for 8 minutes will increase indoor particulate concentrations by 140–180 µg/m³, overwhelming standard household HEPA CADR for over 2 hours.
+                </p>
+<div class="p-2 rounded bg-surface-container-lowest border border-outline-variant/60 text-[11px] text-teal-800 flex items-center justify-between">
+<span><strong>Optimal Next Window:</strong> Tomorrow 12:45 – 14:30 IST</span>
+<button class="text-slate-400 hover:text-slate-700" onclick="copyResponse(this)" title="Copy advice">
+<span class="material-symbols-outlined text-sm">content_copy</span>
+</button>
+</div>
+</div>
+<span class="text-[10px] text-slate-400 font-mono ml-2">17:59 IST • CPCB Validated</span>
+</div>
+</div>
+<!-- Chat Input Form -->
+<form class="relative flex items-center mt-1" onsubmit="handleChatSubmit(event)">
+<input class="w-full pl-3.5 pr-16 py-2.5 bg-surface-container-low border border-outline-variant rounded-lg text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-primary" id="chat-input-field" placeholder="Ask VayuMitra about micro-climates, CADR, masks..." type="text"/>
+<div class="absolute right-1.5 flex items-center gap-1">
+<button class="p-1 rounded text-slate-400 hover:text-primary transition-colors" onclick="simulateVoiceInput()" title="Voice Input" type="button">
+<span class="material-symbols-outlined text-base">mic</span>
+</button>
+<button class="p-1.5 rounded bg-primary text-white hover:bg-primary-dark transition-colors flex items-center justify-center shadow-2xs" title="Send Question" type="submit">
+<span class="material-symbols-outlined text-sm">send</span>
+</button>
+</div>
+</form>
+<div class="text-[10px] text-center text-slate-400 font-mono">
+            IIT Delhi / CPCB Dispersion Model Stream • Standard CFR-40 Equivalent
+          </div>
+</section>
+</div>
+</div>
+</main>
+<!-- ACCESSIBLE CLINICAL BREATHING MODAL (STRESS MITIGATION NOT SMOG DISPERSAL) -->
+<div aria-labelledby="breathe-modal-title" aria-modal="true" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4 transition-all" id="breathe-modal" role="dialog">
+<div class="relative w-full max-w-md p-6 sm:p-8 rounded-2xl bg-surface-container-lowest text-slate-900 shadow-2xl flex flex-col items-center text-center gap-5 border border-outline-variant">
+<!-- Close Button -->
+<button aria-label="Close modal" class="absolute top-4 right-4 p-1.5 rounded-full text-slate-400 hover:text-slate-800 hover:bg-surface-container transition-colors focus-visible:ring-2 focus-visible:ring-teal-600" onclick="closeBreatheModal()">
+<span class="material-symbols-outlined text-xl">close</span>
+</button>
+<div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-50 border border-teal-200 text-teal-800 text-xs font-semibold uppercase tracking-wider font-mono">
+<span class="material-symbols-outlined text-sm">spa</span> Clinical Autonomic Regulation
+      </div>
+<div class="flex flex-col gap-1">
+<h3 class="font-display text-lg font-bold text-slate-900" id="breathe-modal-title">Guided 4-7-8 Pranayama Pacing</h3>
+<p class="text-xs text-slate-500 max-w-xs leading-relaxed">
+          Clinically demonstrated to stimulate vagal tone and reduce sympathetic tachycardia triggered by acute air pollution distress.
+        </p>
+</div>
+<!-- Breathing Animated Indicator -->
+<div class="relative flex items-center justify-center w-48 h-48 my-2">
+<div class="absolute w-44 h-44 rounded-full border-2 border-teal-500/30 animate-breathe-cycle"></div>
+<div class="w-32 h-32 rounded-full bg-teal-50 border-2 border-teal-600 flex flex-col items-center justify-center p-2 shadow-inner" id="breath-indicator-core">
+<span class="font-mono text-base font-bold text-teal-900" id="breath-phase-text">Inhale (4s)</span>
+<span class="text-[10px] text-teal-700 font-medium">Breathe Nose Only</span>
+</div>
+</div>
+<!-- Medical Disclaimer & Air Quality Check -->
+<div class="p-3 rounded-lg bg-amber-50 border border-amber-200 text-[11px] text-amber-900 text-left flex items-start gap-2">
+<span class="material-symbols-outlined text-amber-700 text-base mt-0.5">info</span>
+<div>
+<strong>Clinical Air Safeguard Note:</strong> Perform deep breathing exercises <em>only indoors within a sealed room with active HEPA filtration running</em>. Never perform deep respiratory expansions in unfiltered outdoor smog.
+        </div>
+</div>
+<button class="w-full py-2.5 rounded-lg bg-primary text-white font-semibold text-xs hover:bg-primary-dark transition-colors" onclick="closeBreatheModal()">
+        Complete &amp; Return to Dashboard
+      </button>
+</div>
+</div>
+<!-- FOOTER -->
+<footer class="mt-auto border-t border-outline-variant bg-surface-container-lowest py-6 text-xs text-slate-500">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-4">
+<div class="flex items-center gap-2">
+<span class="font-display font-bold text-slate-800">VayuMitra</span>
+<span>• Defensible Atmospheric Intelligence &amp; Exposure Defense Platform</span>
+</div>
+<div class="flex flex-wrap items-center gap-4 text-slate-600">
+<a class="hover:text-primary transition-colors" href="#">Data Quality Audit</a>
+<a class="hover:text-primary transition-colors" href="#">CPCB Sensor Specifications</a>
+<a class="hover:text-primary transition-colors" href="#">LBNL Infiltration Models</a>
+<a class="hover:text-primary transition-colors" href="#">Emergency Pediatric Protocols</a>
+<span class="text-slate-400">© 2025 VayuMitra Foundation</span>
+</div>
+</div>
+</footer>
+<!-- SCRIPT LOGIC FOR PRODUCTION INTERACTIONS -->
+<script>
+    // Persona Switcher Data & Dynamic Updates
+    const personaData = {
+      family: {
+        title: "Family with Toddlers (2y & 6y)",
+        score: 82,
+        interventions: [
+          {
+            type: "routine",
+            priority: "Critical Priority",
+            timing: "12:30 – 14:45 IST",
+            confidence: "High (94%)",
+            title: "Reschedule Toddler Recess & Play to Midday Solar Boundary Lift Window",
+            desc: "Moving children's outdoor activity from early morning (07:30) or late afternoon (17:30) to the 13:00 solar heating window reduces daily inhaled micro-particle dose by ~65% due to vertical thermal buoyancy dispersion.",
+            impact: "55% – 70% Inhaled Dose Reduction",
+            width: "65%",
+            ref: "WHO Air Quality Guidelines (2021) & IMD Delhi Planetary Boundary Layer (PBL) Sonde Observations."
+          },
+          {
+            type: "sanctuary",
+            priority: "Recommended",
+            timing: "Setup: 10 mins (16:30 Daily)",
+            confidence: "High (91%)",
+            title: "Deploy Balcony Threshold Damp-Towel Barrier to Block Infiltration Drafts",
+            desc: "Cold outdoor air drafts carry dense soot underneath unsealed sliding balcony doors. Positioning rolled damp micro-fiber towels at threshold seals prevents infiltration drafts when ambient air cools rapidly after twilight.",
+            impact: "30% – 42% Air Leakage Reduction",
+            width: "38%",
+            ref: "Lawrence Berkeley National Laboratory (LBNL) Residential Air Infiltration & Passive Sealing Benchmarks."
+          },
+          {
+            type: "civic",
+            priority: "Community Civic",
+            timing: "Cluster: 4 Families",
+            confidence: "Moderate (82%)",
+            title: "Establish Shared Multi-Family EV School Transit Pool for Sector 14",
+            desc: "Combustion vehicles idling at school pickup zones concentrate diesel exhaust at toddler respiratory heights (0.8m - 1.1m). Pooling 4 families into a single electric shuttle eliminates localized tailpipe emissions during inversion hours.",
+            impact: "~210g Coarse/Fine Soot / Week",
+            width: "78%",
+            ref: "Central Road Research Institute (CRRI) Idling Emission Factors at NCR Academic Gateways."
+          }
+        ]
+      },
+      elderly: {
+        title: "Elderly & Asthmatic Care",
+        score: 74,
+        interventions: [
+          {
+            type: "sanctuary",
+            priority: "Immediate Medical",
+            timing: "Continuous 24h",
+            confidence: "High (98%)",
+            title: "Maintain Bedroom PM2.5 Below 12 µg/m³ with Dual HEPA CADR",
+            desc: "Severe nocturnal bronchospasms correlate with early morning peak PM2.5 spikes. Continuous low-decibel HEPA circulation mitigates alveolar inflammation during REM sleep cycles.",
+            impact: "80% Reduction in Bronchial Spasms",
+            width: "80%",
+            ref: "Global Initiative for Asthma (GINA 2023) Environmental Infiltration Directives."
+          },
+          {
+            type: "routine",
+            priority: "Critical Priority",
+            timing: "All Day",
+            confidence: "High (95%)",
+            title: "Shift Walk Routine Entirely Indoors (Avoid Morning Inversion Chills)",
+            desc: "Ground cold air holds maximum ultrafine combustion soot between 06:00 and 09:00. Replace outdoor society park walks with indoor resistance pacing and seated flexibility.",
+            impact: "Eliminates ~90% Peak Acute Exposure",
+            width: "90%",
+            ref: "AIIMS Dept of Pulmonary Medicine Winter Bronchial Study."
+          }
+        ]
+      },
+      commuter: {
+        title: "Two-Wheeler Commuter",
+        score: 68,
+        interventions: [
+          {
+            type: "routine",
+            priority: "Critical Priority",
+            timing: "08:15 – 09:30 & 18:00 – 19:45",
+            confidence: "High (96%)",
+            title: "Fit Full-Seal Silicone Gasket N95 (Avoid Cloth/Valved Masks in Traffic)",
+            desc: "Two-wheeler riders ride directly within vehicular exhaust plume height. Standard cloth masks allow 70%+ PM2.5 bypass. A tight-seal N95 with headbands cuts inhaled soot drastically.",
+            impact: "92% Direct Aerosol Filtration",
+            width: "92%",
+            ref: "NIOSH / CDC Particle Penetration Standards (42 CFR Part 84)."
+          },
+          {
+            type: "routine",
+            priority: "Route Optimization",
+            timing: "Commute Planning",
+            confidence: "Moderate (85%)",
+            title: "Reroute Through Anand Vihar Bypass to Avoid Truck Stacking Corridors",
+            desc: "Truck transit chokepoints along borders exhibit PM2.5 concentrations exceeding 600 µg/m³. Diverting 2.2 km through residential ring corridors halves acute exposure duration.",
+            impact: "35% In-Transit Concentration Reduction",
+            width: "35%",
+            ref: "Central Road Research Institute (CRRI) Delhi Spatial Dispersion Atlas."
+          }
+        ]
+      },
+      rwa: {
+        title: "RWA / Society Secretary",
+        score: 88,
+        interventions: [
+          {
+            type: "civic",
+            priority: "Society Enforcement",
+            timing: "Nightly 20:00 – 06:00",
+            confidence: "High (99%)",
+            title: "Issue Electric Room Heaters to Society Security Guards (Ban Wood/Biomass Burning)",
+            desc: "Open biomass braziers (angithi) generate severe localized smoke plumes that rise straight into lower residential balconies. Supplying oil-filled electric heaters completely terminates night fires.",
+            impact: "100% Elimination of Gate Fire Smoke",
+            width: "95%",
+            ref: "CPCB Winter Clean Air Action Plan (GRAP-IV Enforcement Guideline)."
+          },
+          {
+            type: "civic",
+            priority: "Civic Action",
+            timing: "Morning 07:00",
+            confidence: "High (90%)",
+            title: "Enforce Wet-Misting Protocol on Internal Paved Society Lanes",
+            desc: "Dry sweeping lifts thousands of coarse PM10 particles into children's breathing zone. Transition maintenance staff to water-tanker sprayers prior to morning school vans.",
+            impact: "60% Road Silt Resuspension Cut",
+            width: "60%",
+            ref: "IIT Kanpur Study on Urban Dust Resuspension Suppression."
+          }
+        ]
+      }
+    };
+
+    function setRiskPersona(personaKey) {
+      document.querySelectorAll('.persona-tab').forEach(btn => {
+        btn.classList.remove('bg-primary', 'text-white', 'shadow-2xs');
+        btn.classList.add('bg-surface-container-low', 'text-slate-600');
+        btn.setAttribute('aria-checked', 'false');
+      });
+
+      const activeBtn = document.getElementById(`persona-btn-${personaKey}`);
+      if (activeBtn) {
+        activeBtn.classList.remove('bg-surface-container-low', 'text-slate-600');
+        activeBtn.classList.add('bg-primary', 'text-white', 'shadow-2xs');
+        activeBtn.setAttribute('aria-checked', 'true');
+      }
+
+      const persona = personaData[personaKey];
+      if (!persona) return;
+
+      // Update Interventions
+      const container = document.getElementById('interventions-container');
+      if (container) {
+        container.innerHTML = persona.interventions.map((item, idx) => `
+          <article class="intervention-card ${item.type} p-5 rounded-xl bg-surface-container-lowest border border-outline-variant shadow-xs flex flex-col gap-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded text-[10px] font-bold font-mono bg-error-container text-error uppercase">${item.priority}</span>
+                <span class="text-xs text-slate-500">• ${item.timing}</span>
+              </div>
+              <span class="px-2 py-0.5 rounded bg-teal-50 border border-teal-200 text-teal-800 text-[11px] font-mono font-medium">
+                Confidence: ${item.confidence}
+              </span>
+            </div>
+            <div>
+              <h3 class="font-display text-sm font-bold text-slate-900">${item.title}</h3>
+              <p class="text-xs text-slate-600 mt-1 leading-relaxed">${item.desc}</p>
+            </div>
+            <div class="p-3 rounded-lg bg-surface-container-low border border-outline-variant/60 flex flex-col gap-2">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-semibold text-slate-800">Defensible Impact Mitigation:</span>
+                <span class="font-mono font-bold text-primary">${item.impact}</span>
+              </div>
+              <div class="w-full bg-slate-200 rounded-full h-2">
+                <div class="bg-primary h-2 rounded-full" style="width: ${item.width}"></div>
+              </div>
+            </div>
+            <div class="border-t border-outline-variant pt-3">
+              <button onclick="toggleRationale('rationale-dyn-${idx}')" class="text-xs font-semibold text-primary hover:text-teal-900 flex items-center justify-between w-full">
+                <span class="flex items-center gap-1.5">
+                  <span class="material-symbols-outlined text-sm">science</span>
+                  <span>View Scientific Methodology &amp; Benchmarks</span>
+                </span>
+                <span id="rationale-dyn-${idx}-icon" class="material-symbols-outlined text-sm">expand_more</span>
+              </button>
+              <div id="rationale-dyn-${idx}" class="hidden mt-2 p-3 rounded-md bg-surface-container-low text-[11px] text-slate-600 font-mono leading-relaxed">
+                <div><strong>Reference:</strong> ${item.ref}</div>
+              </div>
+            </div>
+          </article>
+        `).join('');
+      }
+    }
+
+    // Toggle Scientific Rationale Accordion
+    function toggleRationale(id) {
+      const panel = document.getElementById(id);
+      const icon = document.getElementById(`${id}-icon`);
+      if (panel) {
+        const isHidden = panel.classList.contains('hidden');
+        if (isHidden) {
+          panel.classList.remove('hidden');
+          if (icon) icon.textContent = 'expand_less';
+        } else {
+          panel.classList.add('hidden');
+          if (icon) icon.textContent = 'expand_more';
+        }
+      }
+    }
+
+    // Filter interventions tab
+    function filterInterventions(category) {
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.classList.remove('bg-surface-container-lowest', 'text-primary', 'shadow-2xs');
+        btn.classList.add('text-slate-600');
+      });
+      event.target.classList.add('bg-surface-container-lowest', 'text-primary', 'shadow-2xs');
+      event.target.classList.remove('text-slate-600');
+
+      const cards = document.querySelectorAll('.intervention-card');
+      cards.forEach(card => {
+        if (category === 'all' || card.classList.contains(category)) {
+          card.style.display = 'flex';
+        } else {
+          card.style.display = 'none';
+        }
+      });
+    }
+
+    // Interactive Defense Checklist Recalculation
+    function calculateDefenseScore() {
+      const checkboxes = document.querySelectorAll('.defense-check');
+      let currentScore = 0;
+      let pendingCount = 0;
+
+      checkboxes.forEach(cb => {
+        const weight = parseInt(cb.getAttribute('data-weight') || '20', 10);
+        if (cb.checked) {
+          currentScore += weight;
+        } else {
+          pendingCount++;
+        }
+      });
+
+      const display = document.getElementById('defense-score-display');
+      const bar = document.getElementById('defense-progress-bar');
+      const statusText = document.getElementById('defense-status-text');
+      const pendingText = document.getElementById('defense-pending-text');
+
+      if (display) display.textContent = `${currentScore} / 100`;
+      if (bar) bar.style.width = `${Math.min(100, currentScore)}%`;
+
+      if (pendingText) {
+        pendingText.textContent = pendingCount === 0 ? "All defense actions executed" : `${pendingCount} action${pendingCount > 1 ? 's' : ''} remaining`;
+      }
+
+      if (statusText) {
+        if (currentScore >= 80) {
+          statusText.innerHTML = `Status: <strong class="text-emerald-700 font-semibold">Resilient Sanctuary</strong>`;
+        } else if (currentScore >= 60) {
+          statusText.innerHTML = `Status: <strong class="text-amber-700 font-semibold">Moderate Protection</strong>`;
+        } else {
+          statusText.innerHTML = `Status: <strong class="text-error font-semibold">Vulnerable Exposure</strong>`;
+        }
+      }
+    }
+
+    // Chat Assistant Logic
+    function handleChatSubmit(e) {
+      if (e) e.preventDefault();
+      const input = document.getElementById('chat-input-field');
+      const text = input ? input.value.trim() : '';
+      if (!text) return;
+
+      appendChatMessage('user', text);
+      input.value = '';
+
+      setTimeout(() => {
+        let aiReply = "Based on current Anand Vihar CPCB CAAQMS sensor telemetry (PM2.5: 284 µg/m³; Wind 2.1 km/h NW), ground-level atmospheric stagnation persists. Maintain sealed boundaries and run mechanical HEPA recirculation.";
+        
+        if (text.toLowerCase().includes('ventilate') || text.toLowerCase().includes('air out') || text.toLowerCase().includes('window')) {
+          aiReply = "CPCB CAAQMS records PM2.5 at 284 µg/m³ with a low 185m planetary boundary layer. Opening doors now will contaminate indoor air in under 10 minutes. Delay ventilation until tomorrow's 12:45 solar inversion lift.";
+        } else if (text.toLowerCase().includes('play') || text.toLowerCase().includes('kids') || text.toLowerCase().includes('recess')) {
+          aiReply = "Keep pediatric activities strictly indoors right now. The optimal safe outdoor play window tomorrow is between 12:30 PM and 2:45 PM, when solar radiation temporarily mixes and dilutes ground-level soot.";
+        } else if (text.toLowerCase().includes('mask') || text.toLowerCase().includes('n95') || text.toLowerCase().includes('cloth')) {
+          aiReply = "Cloth masks filter less than 28% of ultrafine PM2.5 and leak heavily at cheek boundaries. For cycling or two-wheelers, only a certified NIOSH N95/FFP2 with a perimeter silicone nose clip provides defensible lung protection.";
+        }
+
+        appendChatMessage('ai', aiReply);
+      }, 500);
+    }
+
+    function sendQuickPrompt(promptText) {
+      const input = document.getElementById('chat-input-field');
+      if (input) {
+        input.value = promptText;
+        handleChatSubmit();
+      }
+    }
+
+    function appendChatMessage(sender, text) {
+      const container = document.getElementById('chat-messages-container');
+      if (!container) return;
+
+      const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+      if (sender === 'user') {
+        const div = document.createElement('div');
+        div.className = "flex flex-col items-end gap-1";
+        div.innerHTML = `
+          <div class="max-w-[88%] p-3 rounded-xl rounded-tr-xs bg-primary text-white leading-relaxed">
+            ${escapeHtml(text)}
+          </div>
+          <span class="text-[10px] text-slate-400 font-mono">${time} IST • Sent</span>
+        `;
+        container.appendChild(div);
+      } else {
+        const div = document.createElement('div');
+        div.className = "flex flex-col items-start gap-1";
+        div.innerHTML = `
+          <div class="max-w-[96%] p-3.5 rounded-xl rounded-tl-xs bg-surface-container-low text-slate-800 leading-relaxed border-l-4 border-teal-600 space-y-2">
+            <div class="flex items-center justify-between text-[10px] font-mono">
+              <span class="text-teal-800 font-bold uppercase flex items-center gap-1">
+                <span class="material-symbols-outlined text-xs">verified</span> Scientific Advisory
+              </span>
+              <span class="text-slate-500">Confidence: 94%</span>
+            </div>
+            <p>${escapeHtml(text)}</p>
+            <div class="p-2 rounded bg-surface-container-lowest border border-outline-variant/60 text-[11px] text-teal-800 flex items-center justify-between">
+              <span><strong>CPCB CAAQMS &amp; WRF Model Verified</strong></span>
+              <button onclick="copyResponse(this)" class="text-slate-400 hover:text-slate-700" title="Copy advice">
+                <span class="material-symbols-outlined text-sm">content_copy</span>
+              </button>
+            </div>
+          </div>
+          <span class="text-[10px] text-slate-400 font-mono ml-2">${time} IST • AI Telemetry</span>
+        `;
+        container.appendChild(div);
+      }
+
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function resetChat() {
+      const container = document.getElementById('chat-messages-container');
+      if (container) {
+        container.innerHTML = `
+          <div class="flex flex-col items-start gap-1">
+            <div class="max-w-[96%] p-3.5 rounded-xl rounded-tl-xs bg-surface-container-low text-slate-800 leading-relaxed border-l-4 border-teal-600 space-y-1">
+              <div class="text-[10px] font-mono text-teal-800 font-bold uppercase">System Reset</div>
+              <p class="text-xs">Chat buffer refreshed. Ready to assist with localized Anand Vihar particulate telemetry, HEPA CADR audits, or safe timings.</p>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function copyResponse(btn) {
+      const textToCopy = btn.closest('.border-l-4').querySelector('p').innerText;
+      navigator.clipboard.writeText(textToCopy);
+      btn.innerHTML = `<span class="material-symbols-outlined text-sm text-emerald-600">check</span>`;
+      setTimeout(() => {
+        btn.innerHTML = `<span class="material-symbols-outlined text-sm">content_copy</span>`;
+      }, 1500);
+    }
+
+    function simulateVoiceInput() {
+      const input = document.getElementById('chat-input-field');
+      if (input) {
+        input.placeholder = "Listening to atmospheric question...";
+        setTimeout(() => {
+          input.value = "When will Delhi surface wind speeds pick up?";
+          input.placeholder = "Ask VayuMitra about micro-climates, CADR, masks...";
+        }, 1200);
+      }
+    }
+
+    // Modal Control for Clinical Breathing Pacing
+    function openBreatheModal() {
+      const modal = document.getElementById('breathe-modal');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        startBreathPacing();
+      }
+    }
+
+    function closeBreatheModal() {
+      const modal = document.getElementById('breathe-modal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    let breathInterval = null;
+    function startBreathPacing() {
+      const label = document.getElementById('breath-phase-text');
+      if (!label) return;
+      
+      const phases = [
+        { text: "Inhale (4s)", delay: 4000 },
+        { text: "Retain (7s)", delay: 7000 },
+        { text: "Exhale (8s)", delay: 8000 }
+      ];
+      let currentIdx = 0;
+
+      if (breathInterval) clearInterval(breathInterval);
+
+      function nextPhase() {
+        if (!label) return;
+        label.textContent = phases[currentIdx].text;
+        const delay = phases[currentIdx].delay;
+        currentIdx = (currentIdx + 1) % phases.length;
+        breathInterval = setTimeout(nextPhase, delay);
+      }
+      nextPhase();
+    }
+
+    // Mode Switcher (Studio vs Handy Scan)
+    function switchInterfaceMode(mode) {
+      const studioBtn = document.getElementById('view-mode-studio');
+      const handyBtn = document.getElementById('view-mode-handy');
+
+      if (mode === 'studio') {
+        studioBtn.classList.add('bg-surface-container-lowest', 'text-primary', 'shadow-2xs');
+        studioBtn.classList.remove('text-slate-600');
+        handyBtn.classList.remove('bg-surface-container-lowest', 'text-primary', 'shadow-2xs');
+        handyBtn.classList.add('text-slate-600');
+      } else {
+        handyBtn.classList.add('bg-surface-container-lowest', 'text-primary', 'shadow-2xs');
+        handyBtn.classList.remove('text-slate-600');
+        studioBtn.classList.remove('bg-surface-container-lowest', 'text-primary', 'shadow-2xs');
+        studioBtn.classList.add('text-slate-600');
+      }
+    }
+
+    function escapeHtml(string) {
+      const entityMap = {
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      };
+      return String(string).replace(/[&<>"']/g, s => entityMap[s]);
+    }
+  </script>
+</body></html>

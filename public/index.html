@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VayuMitra — AI ClearAir Companion</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/styles/app.css" />
+</head>
+<body class="bg-surface font-sans text-on-surface antialiased selection:bg-primary-light selection:text-white min-h-screen flex flex-col">
+  <a
+    href="#main-content"
+    class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:rounded-lg focus:bg-primary focus:text-white focus:text-sm focus:font-semibold"
+  >
+    Skip to main content
+  </a>
+
+  <!-- TOP APP BAR -->
+  <header class="sticky top-0 z-40 bg-surface-container-lowest/95 backdrop-blur-md border-b border-outline-variant shadow-xs">
+    <!-- Dynamic Air-Quality / Data Status Alert Banner -->
+    <div
+      id="smog-advisory-banner"
+      role="alert"
+      aria-live="polite"
+      class="w-full bg-warning-container/90 border-b border-warning/20 text-on-warning-container px-4 py-2 text-xs transition-all"
+    >
+      <div class="max-w-7xl mx-auto flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="material-symbols-outlined flex-shrink-0 text-base" aria-hidden="true">info</span>
+          <p class="font-medium sm:whitespace-normal" id="advisory-banner-text">
+            <span id="advisory-banner-badge" class="font-bold tracking-tight uppercase mr-1.5 px-1.5 py-0.5 rounded bg-black/10">Syncing</span>
+            <span id="advisory-banner-body">Fetching air-quality &amp; weather forecast...</span>
+          </p>
+        </div>
+        <button
+          id="dismiss-banner-btn"
+          type="button"
+          aria-label="Dismiss advisory banner"
+          class="p-1.5 rounded hover:bg-black/10 text-xs inline-flex items-center min-h-[32px] min-w-[32px] justify-center focus-visible:ring-2 focus-visible:ring-primary"
+        >
+          <span class="material-symbols-outlined text-sm" aria-hidden="true">close</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Main Navigation Header -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <a
+          href="#overview"
+          data-page-link="overview"
+          class="flex items-center gap-2.5 group focus-visible:ring-2 focus-visible:ring-primary rounded-lg shrink-0"
+        >
+          <div class="h-9 w-9 rounded-lg bg-primary text-white flex items-center justify-center font-display font-extrabold text-lg shadow-sm transition-transform group-hover:scale-105">
+            V
+          </div>
+          <div class="flex flex-col">
+            <div class="flex items-center gap-1.5">
+              <span class="font-display font-extrabold text-base tracking-tight text-on-surface">VayuMitra</span>
+              <span class="hidden 2xl:inline-block px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold bg-primary/10 text-primary whitespace-nowrap">
+                AI ClearAir Companion
+              </span>
+            </div>
+            <span class="text-[11px] text-on-surface-variant font-medium hidden xl:block whitespace-nowrap">
+              ClearAir Companion
+            </span>
+          </div>
+        </a>
+      </div>
+
+      <!-- Desktop Page Navigation Tabs -->
+      <nav aria-label="Primary Navigation" role="tablist" class="hidden lg:flex items-center gap-1 p-1 rounded-lg bg-surface-container-low border border-outline-variant text-xs font-semibold text-on-surface-variant whitespace-nowrap">
+        <button
+          type="button"
+          role="tab"
+          aria-selected="true"
+          data-page="overview"
+          class="nav-tab px-2.5 py-1.5 rounded-md bg-primary text-white shadow-2xs transition-all focus-visible:ring-2 focus-visible:ring-primary"
+        >
+          Overview &amp; Live AQI
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected="false"
+          data-page="forecast"
+          class="nav-tab px-2.5 py-1.5 rounded-md hover:text-on-surface hover:bg-surface-container-lowest transition-all focus-visible:ring-2 focus-visible:ring-primary"
+        >
+          24h Forecast &amp; Plan
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected="false"
+          data-page="interventions"
+          class="nav-tab px-2.5 py-1.5 rounded-md hover:text-on-surface hover:bg-surface-container-lowest transition-all focus-visible:ring-2 focus-visible:ring-primary"
+        >
+          Household &amp; Interventions
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected="false"
+          data-page="methodology"
+          class="nav-tab px-2.5 py-1.5 rounded-md hover:text-on-surface hover:bg-surface-container-lowest transition-all focus-visible:ring-2 focus-visible:ring-primary"
+        >
+          Methodology &amp; Audit
+        </button>
+      </nav>
+
+      <!-- Utility Toggles & Mobile Nav Trigger -->
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- AQI Scale Switcher -->
+        <div
+          aria-label="AQI Scale Selector"
+          role="group"
+          class="hidden sm:inline-flex p-0.5 rounded-md bg-surface-container-low border border-outline-variant text-[11px] font-mono whitespace-nowrap"
+        >
+          <button
+            type="button"
+            data-scale="indian_indicative"
+            aria-pressed="true"
+            class="scale-btn px-2 py-1 rounded bg-surface-container-lowest font-bold text-primary shadow-2xs transition-all focus-visible:ring-2 focus-visible:ring-primary"
+            title="Indicative Indian AQI (model-derived from CPCB 2014 breakpoints)"
+          >
+            Ind. NAQI*
+          </button>
+          <button
+            type="button"
+            data-scale="european_aqi"
+            aria-pressed="false"
+            class="scale-btn px-2 py-1 rounded text-on-surface-variant hover:text-on-surface transition-all focus-visible:ring-2 focus-visible:ring-primary"
+            title="European Air Quality Index"
+          >
+            EU AQI
+          </button>
+          <button
+            type="button"
+            data-scale="us_aqi"
+            aria-pressed="false"
+            class="scale-btn px-2 py-1 rounded text-on-surface-variant hover:text-on-surface transition-all focus-visible:ring-2 focus-visible:ring-primary"
+            title="US-EPA Air Quality Index"
+          >
+            US-EPA
+          </button>
+        </div>
+
+        <!-- WCAG Contrast Toggle -->
+        <button
+          id="contrast-toggle-btn"
+          type="button"
+          aria-pressed="false"
+          class="p-2 rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low border border-outline-variant/80 text-xs flex items-center gap-1 min-h-[38px] transition-colors focus-visible:ring-2 focus-visible:ring-primary"
+          title="Toggle High Contrast Mode"
+          aria-label="Toggle High Contrast Mode"
+        >
+          <span class="material-symbols-outlined text-base" aria-hidden="true">contrast</span>
+          <span class="text-[11px] font-mono hidden xl:inline">Contrast</span>
+        </button>
+
+        <!-- Data Transparency & Status Popover Button -->
+        <div class="relative">
+          <button
+            id="status-popover-btn"
+            type="button"
+            aria-expanded="false"
+            aria-controls="status-popover"
+            aria-label="View data provenance and freshness details"
+            class="relative p-2 rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low border border-outline-variant/80 min-h-[38px] min-w-[38px] flex items-center justify-center transition-colors focus-visible:ring-2 focus-visible:ring-primary"
+          >
+            <span class="material-symbols-outlined text-base" aria-hidden="true">notifications</span>
+            <span id="status-alert-dot" class="hidden absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-warning"></span>
+          </button>
+          <div
+            id="status-popover"
+            role="region"
+            aria-label="Data Provenance Summary"
+            class="hidden absolute right-0 mt-2 w-80 max-w-[90vw] p-4 rounded-xl bg-surface-container-lowest border border-outline-variant shadow-lg z-50 text-xs space-y-2"
+          >
+            <div class="flex items-center justify-between border-b border-outline-variant pb-2">
+              <span class="font-display font-bold text-slate-900">Data Source &amp; Freshness</span>
+              <button
+                id="close-status-popover"
+                type="button"
+                aria-label="Close data provenance popover"
+                class="text-slate-500 hover:text-slate-800 p-1 rounded"
+              >
+                <span class="material-symbols-outlined text-sm" aria-hidden="true">close</span>
+              </button>
+            </div>
+            <div id="status-popover-body" class="space-y-1.5 text-slate-600 leading-relaxed"></div>
+          </div>
+        </div>
+
+        <!-- Mobile / Tablet Menu Button -->
+        <button
+          id="mobile-menu-btn"
+          type="button"
+          aria-expanded="false"
+          aria-controls="mobile-nav-drawer"
+          aria-label="Open navigation menu"
+          class="lg:hidden p-2 rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low border border-outline-variant/80 min-h-[40px] min-w-[40px] flex items-center justify-center focus-visible:ring-2 focus-visible:ring-primary"
+        >
+          <span class="material-symbols-outlined text-lg" aria-hidden="true">menu</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile / Tablet Navigation & Scale Drawer -->
+    <div id="mobile-nav-drawer" class="hidden lg:hidden border-t border-outline-variant bg-surface-container-lowest px-4 py-3 space-y-3">
+      <nav aria-label="Mobile Navigation" class="flex flex-col gap-1 text-xs font-semibold">
+        <button type="button" data-page="overview" class="mobile-nav-link text-left px-3 py-2.5 rounded-lg bg-teal-50 text-primary">Overview &amp; Live AQI</button>
+        <button type="button" data-page="forecast" class="mobile-nav-link text-left px-3 py-2.5 rounded-lg text-slate-700 hover:bg-surface-container-low">24h Forecast &amp; Plan</button>
+        <button type="button" data-page="interventions" class="mobile-nav-link text-left px-3 py-2.5 rounded-lg text-slate-700 hover:bg-surface-container-low">Household &amp; Interventions</button>
+        <button type="button" data-page="methodology" class="mobile-nav-link text-left px-3 py-2.5 rounded-lg text-slate-700 hover:bg-surface-container-low">Methodology &amp; Audit</button>
+      </nav>
+      <div class="pt-2 border-t border-outline-variant flex items-center justify-between gap-2">
+        <span class="text-[11px] font-semibold text-slate-700">AQI Scale:</span>
+        <div class="inline-flex p-0.5 rounded-md bg-surface-container-low border border-outline-variant text-[11px] font-mono">
+          <button type="button" data-scale="indian_indicative" class="scale-btn px-2 py-1 rounded bg-surface-container-lowest font-bold text-primary">Ind. NAQI*</button>
+          <button type="button" data-scale="european_aqi" class="scale-btn px-2 py-1 rounded text-on-surface-variant">EU AQI</button>
+          <button type="button" data-scale="us_aqi" class="scale-btn px-2 py-1 rounded text-on-surface-variant">US-EPA</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <main id="main-content" class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-5">
+    <!-- SHARED LOCATION + LIVE CLOCK + LAST UPDATED BAR -->
+    <section aria-label="Location and live update controls" class="flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-2.5 p-3 rounded-xl bg-surface-container-lowest border border-outline-variant shadow-xs">
+      <div class="flex flex-wrap items-center gap-2 flex-1 min-w-0">
+        <div class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-surface-container-low border border-outline-variant text-xs text-on-surface max-w-full">
+          <span class="material-symbols-outlined text-base text-primary shrink-0" aria-hidden="true">location_on</span>
+          <span id="active-location-label" class="font-bold text-slate-900 truncate">East Delhi (Anand Vihar Area)</span>
+          <span id="active-location-coords" class="text-slate-500 font-mono text-[11px] hidden md:inline whitespace-nowrap">Grid ~28.65°N, 77.32°E</span>
+        </div>
+
+        <div class="relative flex-1 min-w-[170px] sm:max-w-[230px]">
+          <label for="location-search-input" class="sr-only">Search city or neighborhood</label>
+          <span class="material-symbols-outlined absolute left-2.5 top-2.5 text-slate-400 text-sm pointer-events-none" aria-hidden="true">search</span>
+          <input
+            id="location-search-input"
+            type="text"
+            autocomplete="off"
+            placeholder="Search city or area..."
+            class="w-full pl-8 pr-3 py-1.5 text-xs bg-surface-container-low border border-outline-variant rounded-lg focus:outline-none focus:ring-2 focus:ring-primary text-slate-900 placeholder:text-slate-500 min-h-[36px]"
+          />
+          <div
+            id="location-results"
+            role="listbox"
+            aria-label="Matching locations"
+            class="hidden absolute left-0 right-0 mt-1 max-h-64 overflow-y-auto rounded-lg bg-surface-container-lowest border border-outline-variant shadow-lg z-30 text-xs divide-y divide-outline-variant/60"
+          ></div>
+        </div>
+
+        <button
+          id="geolocate-btn"
+          type="button"
+          class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-surface-container-low hover:bg-surface-container border border-outline-variant text-xs font-medium text-slate-700 min-h-[36px] whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-primary"
+          title="Use browser geolocation"
+        >
+          <span class="material-symbols-outlined text-sm text-primary" aria-hidden="true">my_location</span>
+          <span>My Location</span>
+        </button>
+
+        <button
+          id="refresh-data-btn"
+          type="button"
+          class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-surface-container-low hover:bg-surface-container border border-outline-variant text-xs font-medium text-slate-700 min-h-[36px] whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-primary"
+          title="Refresh latest air quality & weather data"
+          aria-label="Refresh latest air quality and weather data"
+        >
+          <span class="material-symbols-outlined text-sm text-primary" aria-hidden="true">refresh</span>
+          <span>Refresh</span>
+        </button>
+      </div>
+
+      <!-- Live Clock & Last Updated Freshness Badge -->
+      <div class="flex flex-wrap items-center justify-between xl:justify-end gap-2 text-[11px] font-mono shrink-0">
+        <div class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-surface-container-low border border-outline-variant text-slate-700">
+          <span class="material-symbols-outlined text-sm text-primary" aria-hidden="true">schedule</span>
+          <span>Live: <strong id="live-clock-text" class="text-slate-900">--:--:--</strong></span>
+        </div>
+        <div
+          id="last-updated-pill"
+          class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-teal-50 border border-teal-200 text-teal-900"
+          title="Timestamp of latest environmental model update"
+        >
+          <span id="live-pulse-dot" class="h-2 w-2 rounded-full bg-emerald-500"></span>
+          <span id="last-updated-text">Updating...</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ERROR / OFFLINE FALLBACK PANEL -->
+    <div
+      id="data-error-panel"
+      role="alert"
+      class="hidden p-4 rounded-xl bg-error-container/70 border border-error/30 text-on-error-container flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
+    >
+      <div class="space-y-1">
+        <div class="font-bold flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-base" aria-hidden="true">cloud_off</span>
+          <span>Environmental Data Temporarily Unavailable</span>
+        </div>
+        <p id="data-error-message" class="leading-relaxed"></p>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button
+          id="retry-fetch-btn"
+          type="button"
+          class="px-3 py-2 rounded-lg bg-white border border-error/30 text-error font-semibold hover:bg-red-50 min-h-[38px]"
+        >
+          Retry Fetch
+        </button>
+        <button
+          id="enable-demo-btn"
+          type="button"
+          class="px-3 py-2 rounded-lg bg-primary text-white font-semibold hover:bg-primary-dark min-h-[38px]"
+        >
+          Preview Sample Profile
+        </button>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- PAGE 1: OVERVIEW & LIVE AQI                                           -->
+    <!-- ===================================================================== -->
+    <section id="page-overview" class="page-view page-active space-y-6" aria-label="Overview and Live AQI">
+      <!-- PRIMARY AQI + 8-BIT VAYUBOT + KPI DASHBOARD CARD -->
+      <div id="hero-dashboard-card" class="relative overflow-hidden rounded-xl bg-surface-container-lowest border border-outline-variant p-5 sm:p-6 shadow-xs">
+        <div id="hero-aqi-accent-bar" class="absolute top-0 left-0 right-0 h-1.5 bg-primary transition-colors"></div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Column 1: Primary Gauge + 8-Bit VayuBot + Advisory -->
+          <div class="lg:col-span-5 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-outline-variant pb-6 lg:pb-0 lg:pr-6 gap-4">
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span
+                  id="hero-severity-pill"
+                  class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-bold bg-surface-container-low text-slate-700 tracking-wide uppercase font-mono"
+                >
+                  <span class="material-symbols-outlined text-xs" aria-hidden="true">air</span>
+                  <span id="hero-severity-text">Loading</span>
+                </span>
+                <span id="hero-timestamp-label" class="text-[11px] font-mono text-slate-500">—</span>
+              </div>
+
+              <!-- Main AQI Value Block -->
+              <div class="mt-3 flex items-baseline gap-4">
+                <span id="hero-aqi-value" class="font-display text-5xl sm:text-6xl font-extrabold tracking-tight text-slate-900 leading-none">
+                  --
+                </span>
+                <div class="flex flex-col">
+                  <span id="hero-aqi-category" class="font-display text-lg font-bold text-slate-800 leading-tight uppercase">
+                    Loading
+                  </span>
+                  <span id="hero-scale-subtitle" class="text-xs text-slate-600">
+                    Indicative Indian AQI (model-derived)
+                  </span>
+                </div>
+              </div>
+
+              <p id="hero-scale-caveat" class="mt-1.5 text-[11px] text-slate-500 leading-snug font-mono">
+                Hourly model estimate • Not official CPCB station telemetry.
+              </p>
+              <details class="mt-1 text-[11px] text-slate-600">
+                <summary class="cursor-pointer font-medium text-primary hover:underline select-none">
+                  View scale &amp; averaging notes
+                </summary>
+                <p id="hero-scale-methodology-detail" class="mt-1.5 p-2 rounded bg-surface-container-low border border-outline-variant/60 font-mono leading-relaxed text-[10px] text-slate-600">
+                  Loading scale notes...
+                </p>
+              </details>
+
+              <!-- Smooth Vector Wind- & AQI-Reactive VayuBot Companion Stage -->
+              <div
+                id="vayubot-stage"
+                aria-live="polite"
+                class="mt-3.5 p-3 rounded-xl border flex items-center gap-3.5 transition-colors bg-slate-100 border-slate-300"
+              >
+                <div
+                  id="vayubot-sprite-box"
+                  class="relative w-24 h-24 rounded-xl border border-black/10 flex items-center justify-center overflow-hidden shrink-0 shadow-xs"
+                >
+                  <!-- Animated SVG companion + wind clouds + mask injected by render.js -->
+                </div>
+                <div class="min-w-0 flex-1 space-y-1">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-600">Vayu Companion</span>
+                    <span
+                      id="vayubot-status-badge"
+                      class="px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase bg-slate-200 text-slate-800"
+                    >
+                      Loading
+                    </span>
+                  </div>
+                  <p id="vayubot-mask-cue" class="text-xs font-medium leading-snug text-slate-800">
+                    Syncing air-quality status...
+                  </p>
+                  <div id="vayubot-wind-pill" class="inline-flex items-center gap-1 text-[10px] font-mono text-slate-600">
+                    <span class="material-symbols-outlined text-xs text-primary" aria-hidden="true">air</span>
+                    <span id="vayubot-wind-text">Wind dispersion: —</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Advisory Text -->
+              <p id="hero-advisory-text" class="mt-3 text-xs leading-relaxed text-slate-700 bg-surface-container-low p-3 rounded-lg border border-outline-variant/60">
+                Fetching current air-quality guidance for your selected location...
+              </p>
+            </div>
+
+            <!-- Indoor Breathing Pacing Exercise Button -->
+            <button
+              id="open-breathe-btn"
+              type="button"
+              class="w-full inline-flex items-center justify-between px-3.5 py-2.5 rounded-lg bg-teal-50 hover:bg-teal-100 border border-teal-200 text-teal-900 text-xs font-medium transition-all group focus-visible:ring-2 focus-visible:ring-primary min-h-[44px]"
+            >
+              <span class="flex items-center gap-2 text-left">
+                <span class="material-symbols-outlined text-teal-700 text-lg group-hover:scale-110 transition-transform" aria-hidden="true">self_improvement</span>
+                <span>
+                  <span class="block font-bold text-teal-950">4-7-8 Indoor Breathing Pacing</span>
+                  <span class="block text-[10px] text-teal-800">Stress-calm pacing for filtered indoor spaces (non-clinical)</span>
+                </span>
+              </span>
+              <span class="material-symbols-outlined text-teal-700 text-base" aria-hidden="true">arrow_forward</span>
+            </button>
+          </div>
+
+          <!-- Column 2: 6 KPI Cards + Visual Overview Sanctuary & Quick Links -->
+          <div class="lg:col-span-7 flex flex-col gap-4">
+            <div id="pollutant-metrics-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+              <!-- Populated dynamically by render.js with individual sub-indices -->
+            </div>
+
+            <div id="metrics-footnote" class="text-[11px] text-slate-500 font-mono flex flex-wrap items-center justify-between gap-2 px-1">
+              <span id="metrics-availability-note">Loading pollutant coverage...</span>
+              <span id="metrics-grid-caveat">Regional model grid</span>
+            </div>
+
+            <!-- Dynamic AQI Atmospheric Visual Scene & Quick Forecast Highlight -->
+            <div class="interactive-card rounded-xl overflow-hidden border border-outline-variant bg-surface-container-low/70 grid grid-cols-1 sm:grid-cols-12 items-stretch">
+              <div class="sm:col-span-5 relative min-h-[148px] overflow-hidden bg-slate-100">
+                <img
+                  id="hero-aqi-scene-img"
+                  src="/assets/sanctuary.jpg"
+                  alt="Atmospheric city skyline reflecting current air-quality band"
+                  class="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
+                />
+                <span
+                  id="hero-aqi-scene-tag"
+                  class="absolute bottom-2 left-2 px-2 py-0.5 rounded-full bg-slate-950/75 text-white text-[10px] font-mono backdrop-blur-xs"
+                >
+                  Air Scene
+                </span>
+              </div>
+              <div class="sm:col-span-7 p-4 flex flex-col justify-between gap-3 text-xs">
+                <div class="space-y-1">
+                  <div class="text-[10px] font-mono uppercase tracking-wider text-primary font-bold">
+                    Today's Forecast &amp; Exposure Highlight
+                  </div>
+                  <div id="overview-best-window-title" class="font-display text-sm font-bold text-slate-900">
+                    Computing lower-concentration window...
+                  </div>
+                  <p id="overview-best-window-note" class="text-[11px] text-slate-600 leading-relaxed">
+                    Check the 24-hour trajectory and chronological plan before scheduling outdoor errands.
+                  </p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    data-jump-page="forecast"
+                    class="jump-page-btn px-3 py-1.5 rounded-lg bg-primary text-white font-semibold hover:bg-primary-dark transition-colors inline-flex items-center gap-1"
+                  >
+                    <span>Open 24h Forecast &amp; Plan</span>
+                    <span class="material-symbols-outlined text-sm" aria-hidden="true">arrow_forward</span>
+                  </button>
+                  <button
+                    type="button"
+                    data-jump-page="interventions"
+                    class="jump-page-btn px-3 py-1.5 rounded-lg bg-white border border-outline-variant text-slate-700 font-semibold hover:bg-slate-50 transition-colors"
+                  >
+                    View Interventions
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- HOUSEHOLD RISK PERSONA STRIP (SMOOTH ANIMATED CARDS + VISUAL THUMBNAILS) -->
+        <div class="mt-6 pt-5 border-t border-outline-variant space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="material-symbols-outlined text-primary text-base" aria-hidden="true">manage_accounts</span>
+              <span class="text-xs font-bold text-slate-800 uppercase tracking-wider">Household Risk Persona</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-4 text-xs">
+              <label class="inline-flex items-center gap-2 cursor-pointer text-slate-700 font-medium">
+                <input
+                  id="hepa-toggle"
+                  type="checkbox"
+                  class="hepa-input h-4 w-4 rounded border-slate-300 text-primary focus:ring-primary accent-primary"
+                />
+                <span>Indoor HEPA Purifier Available</span>
+              </label>
+              <div class="inline-flex items-center gap-2">
+                <label for="activity-select" class="text-slate-700 font-medium">Planned Activity:</label>
+                <select
+                  id="activity-select"
+                  class="activity-select text-xs rounded-lg border-outline-variant bg-surface-container-low py-1.5 pl-2.5 pr-7 text-slate-800 focus:ring-primary focus:border-primary"
+                >
+                  <option value="general">General Daily Routine</option>
+                  <option value="outdoor_play">Children's Outdoor Play</option>
+                  <option value="commute">Road Commute / Errands</option>
+                  <option value="exercise">Outdoor Exercise</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div aria-label="Select Household Risk Persona" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5" role="radiogroup">
+            <button
+              id="persona-btn-family"
+              type="button"
+              role="radio"
+              aria-checked="true"
+              data-persona="family"
+              class="persona-tab text-left p-2 rounded-xl border border-primary bg-primary text-white flex items-center gap-2.5 focus-visible:ring-2 focus-visible:ring-primary"
+            >
+              <img src="/assets/family.jpg" alt="" class="w-11 h-11 rounded-lg object-cover shrink-0 border border-white/25" />
+              <span class="min-w-0 flex-1">
+                <span class="block text-xs font-bold leading-tight">Family with Young Children</span>
+                <span class="block text-[10px] opacity-85 truncate">Play timing &amp; indoor protection</span>
+              </span>
+            </button>
+
+            <button
+              id="persona-btn-elderly"
+              type="button"
+              role="radio"
+              aria-checked="false"
+              data-persona="elderly"
+              class="persona-tab text-left p-2 rounded-xl border border-outline-variant bg-surface-container-low text-slate-800 hover:bg-surface-container flex items-center gap-2.5 focus-visible:ring-2 focus-visible:ring-primary"
+            >
+              <img src="/assets/elderly.jpg" alt="" class="w-11 h-11 rounded-lg object-cover shrink-0 border border-outline-variant" />
+              <span class="min-w-0 flex-1">
+                <span class="block text-xs font-bold leading-tight">Elderly &amp; Asthmatic Members</span>
+                <span class="block text-[10px] opacity-80 truncate">Gentle indoor care &amp; low-exertion</span>
+              </span>
+            </button>
+
+            <button
+              id="persona-btn-commuter"
+              type="button"
+              role="radio"
+              aria-checked="false"
+              data-persona="commuter"
+              class="persona-tab text-left p-2 rounded-xl border border-outline-variant bg-surface-container-low text-slate-800 hover:bg-surface-container flex items-center gap-2.5 focus-visible:ring-2 focus-visible:ring-primary"
+            >
+              <img src="/assets/commuter.jpg" alt="" class="w-11 h-11 rounded-lg object-cover shrink-0 border border-outline-variant" />
+              <span class="min-w-0 flex-1">
+                <span class="block text-xs font-bold leading-tight">Two-Wheeler Commuter</span>
+                <span class="block text-[10px] opacity-80 truncate">N95 fit &amp; traffic corridor choices</span>
+              </span>
+            </button>
+
+            <button
+              id="persona-btn-rwa"
+              type="button"
+              role="radio"
+              aria-checked="false"
+              data-persona="rwa"
+              class="persona-tab text-left p-2 rounded-xl border border-outline-variant bg-surface-container-low text-slate-800 hover:bg-surface-container flex items-center gap-2.5 focus-visible:ring-2 focus-visible:ring-primary"
+            >
+              <img src="/assets/rwa.jpg" alt="" class="w-11 h-11 rounded-lg object-cover shrink-0 border border-outline-variant" />
+              <span class="min-w-0 flex-1">
+                <span class="block text-xs font-bold leading-tight">RWA / Society Secretary</span>
+                <span class="block text-[10px] opacity-80 truncate">Wet misting, no burning &amp; shuttles</span>
+              </span>
+            </button>
+          </div>
+
+          <p id="persona-vulnerability-note" class="text-slate-600 text-[11px] leading-relaxed"></p>
+
+          <!-- Companion Personalized 4-Step Household Playbook -->
+          <div id="companion-playbook-panel" class="mt-3 p-4 rounded-xl bg-teal-50/60 border border-teal-200/80 space-y-3">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div class="space-y-1 max-w-3xl">
+                <div class="inline-flex items-center gap-1.5 text-[10px] font-mono font-bold uppercase tracking-wider text-teal-800">
+                  <span class="material-symbols-outlined text-sm" aria-hidden="true">forum</span>
+                  <span>Companion Guidance for Your Household</span>
+                </div>
+                <p id="companion-greeting-text" class="text-xs font-medium text-slate-900 leading-relaxed">
+                  Loading tailored companion guidance...
+                </p>
+                <p id="companion-wind-insight" class="text-[11px] text-slate-600 font-mono"></p>
+              </div>
+            </div>
+            <div id="companion-playbook-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+              <!-- Populated dynamically by render.js -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TWO-COLUMN INTERACTIVE WORKSPACE ON OVERVIEW: CHECKLIST + GEMINI ASSISTANT -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- DAILY EXPOSURE DEFENSE AUDIT -->
+        <section class="lg:col-span-5 p-5 rounded-xl bg-surface-container-lowest border border-outline-variant shadow-xs flex flex-col gap-4">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="material-symbols-outlined text-primary text-xl" aria-hidden="true">fact_check</span>
+              <h2 class="font-display text-sm font-bold text-slate-900">Daily Exposure Defense Audit</h2>
+            </div>
+            <button
+              id="reset-checklist-btn"
+              type="button"
+              class="px-2.5 py-1 rounded text-[11px] font-mono font-medium bg-surface-container-low hover:bg-surface-container text-slate-700 border border-outline-variant focus-visible:ring-2 focus-visible:ring-primary"
+              title="Reset today's checklist for the active persona"
+            >
+              Reset
+            </button>
+          </div>
+
+          <div class="p-3.5 rounded-lg bg-surface-container-low border border-outline-variant/60 flex flex-col gap-2.5">
+            <div class="flex items-baseline justify-between gap-2">
+              <span class="text-xs font-semibold text-slate-700">Household Action-Completion Score:</span>
+              <span class="font-mono text-xl font-extrabold text-primary" id="defense-score-display">0 / 100</span>
+            </div>
+            <div class="w-full bg-slate-200 rounded-full h-2.5 overflow-hidden" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="defense-progress-role">
+              <div class="bg-primary h-2.5 rounded-full transition-all duration-300" id="defense-progress-bar" style="width: 0%"></div>
+            </div>
+            <div class="flex items-center justify-between text-[11px] text-slate-600" aria-live="polite">
+              <span id="defense-status-text">Status: Getting Started</span>
+              <span id="defense-pending-text">5 actions remaining</span>
+            </div>
+          </div>
+
+          <div id="checklist-container" class="space-y-2 text-xs"></div>
+
+          <p class="text-[11px] text-slate-500 leading-relaxed">
+            Self-tracked household completion score saved locally in your browser; not a clinical health-protection metric.
+          </p>
+        </section>
+
+        <!-- ASK VAYUMITRA GEMINI AI ASSISTANT -->
+        <section class="lg:col-span-7 p-5 rounded-xl bg-surface-container-lowest border border-outline-variant shadow-xs flex flex-col gap-3.5">
+          <div class="flex items-center justify-between pb-2 border-b border-outline-variant">
+            <div class="flex items-center gap-2 min-w-0">
+              <div class="h-8 w-8 rounded-lg bg-primary text-white flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-base" aria-hidden="true">smart_toy</span>
+              </div>
+              <div class="min-w-0">
+                <h2 class="font-display text-sm font-bold text-slate-900">Ask VayuMitra AI Assistant</h2>
+                <div id="chat-context-subtitle" class="text-[10px] text-slate-500 font-mono truncate">
+                  Grounded in active air-quality &amp; persona context
+                </div>
+              </div>
+            </div>
+            <button
+              id="reset-chat-btn"
+              type="button"
+              aria-label="Clear conversation"
+              title="Clear Chat"
+              class="text-slate-500 hover:text-slate-800 p-1.5 rounded hover:bg-surface-container-low focus-visible:ring-2 focus-visible:ring-primary"
+            >
+              <span class="material-symbols-outlined text-base" aria-hidden="true">refresh</span>
+            </button>
+          </div>
+
+          <div class="flex items-center gap-1.5 overflow-x-auto pb-1 text-[11px] custom-scroll">
+            <button
+              type="button"
+              data-prompt="Is it suitable to ventilate rooms outdoors right now?"
+              class="quick-prompt-btn px-2.5 py-1.5 rounded-full bg-surface-container-low hover:bg-surface-container text-slate-700 whitespace-nowrap transition-colors border border-outline-variant/60"
+            >
+              Safe to ventilate now?
+            </button>
+            <button
+              type="button"
+              data-prompt="When is the lower-concentration window for children to step outdoors today?"
+              class="quick-prompt-btn px-2.5 py-1.5 rounded-full bg-surface-container-low hover:bg-surface-container text-slate-700 whitespace-nowrap transition-colors border border-outline-variant/60"
+            >
+              Best outdoor window?
+            </button>
+            <button
+              type="button"
+              data-prompt="What is the difference between AQI and PM2.5?"
+              class="quick-prompt-btn px-2.5 py-1.5 rounded-full bg-surface-container-low hover:bg-surface-container text-slate-700 whitespace-nowrap transition-colors border border-outline-variant/60"
+            >
+              AQI vs PM2.5?
+            </button>
+            <button
+              type="button"
+              data-prompt="What precautions should a two-wheeler commuter take?"
+              class="quick-prompt-btn px-2.5 py-1.5 rounded-full bg-surface-container-low hover:bg-surface-container text-slate-700 whitespace-nowrap transition-colors border border-outline-variant/60"
+            >
+              Two-wheeler mask?
+            </button>
+          </div>
+
+          <div
+            id="chat-messages-container"
+            aria-live="polite"
+            class="space-y-3 max-h-[380px] overflow-y-auto pr-1 text-xs custom-scroll"
+          ></div>
+
+          <div id="chat-status-bar" class="hidden text-[11px] font-mono px-2.5 py-1.5 rounded-md bg-surface-container-low text-slate-700 flex items-center justify-between gap-2">
+            <span id="chat-status-text">Thinking...</span>
+            <button id="chat-retry-btn" type="button" class="hidden text-primary font-bold underline">Retry</button>
+          </div>
+
+          <form id="chat-form" class="relative flex items-center mt-1">
+            <label for="chat-input-field" class="sr-only">Ask VayuMitra a question about air quality</label>
+            <input
+              id="chat-input-field"
+              type="text"
+              maxlength="600"
+              placeholder="Ask about forecast, masks, ventilation, PM2.5, or RWA steps..."
+              class="w-full pl-3.5 pr-20 py-2.5 bg-surface-container-low border border-outline-variant rounded-lg text-xs text-slate-900 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-primary min-h-[42px]"
+            />
+            <div class="absolute right-1.5 flex items-center gap-1">
+              <button
+                id="voice-input-btn"
+                type="button"
+                aria-label="Voice input using browser speech recognition"
+                title="Voice Input"
+                class="hidden p-1.5 rounded text-slate-500 hover:text-primary transition-colors"
+              >
+                <span class="material-symbols-outlined text-base" aria-hidden="true">mic</span>
+              </button>
+              <button
+                id="chat-submit-btn"
+                type="submit"
+                aria-label="Send question"
+                title="Send Question"
+                class="p-2 rounded bg-primary text-white hover:bg-primary-dark transition-colors flex items-center justify-center shadow-2xs min-h-[34px] min-w-[34px] focus-visible:ring-2 focus-visible:ring-primary"
+              >
+                <span class="material-symbols-outlined text-sm" aria-hidden="true">send</span>
+              </button>
+            </div>
+          </form>
+
+          <div id="chat-engine-footer" class="text-[10px] text-center text-slate-500 font-mono">
+            Checking backend AI status...
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- PAGE 2: 24-HOUR FORECAST & CHRONOLOGICAL ACTION PLAN                  -->
+    <!-- ===================================================================== -->
+    <section id="page-forecast" class="page-view space-y-6" aria-label="24-Hour Forecast and Action Plan">
+      <!-- 24-Hour Trajectory Card -->
+      <div id="section-forecast" class="p-5 sm:p-6 rounded-xl bg-surface-container-lowest border border-outline-variant shadow-xs space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-outline-variant pb-3">
+          <div>
+            <h2 class="font-display text-base font-bold text-slate-900">24-Hour Air-Quality Trajectory</h2>
+            <p id="forecast-source-tag" class="text-xs text-slate-600">Hourly model forecast across the next 24 hours</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 text-[11px]">
+            <span class="inline-flex items-center gap-1 text-emerald-800 font-medium">
+              <span class="h-2.5 w-2.5 rounded-full bg-emerald-600" aria-hidden="true"></span>
+              <span id="forecast-best-legend">Lower-Concentration Hour</span>
+            </span>
+            <span class="inline-flex items-center gap-1 text-error font-medium">
+              <span class="h-2.5 w-2.5 rounded-full bg-error" aria-hidden="true"></span>
+              <span id="forecast-worst-legend">Peak Forecast Hour</span>
+            </span>
+          </div>
+        </div>
+        <div id="forecast-bars-container" class="grid grid-cols-4 sm:grid-cols-8 gap-2.5 pt-2 text-center font-mono"></div>
+      </div>
+
+      <!-- Chronological Smart Action Plan -->
+      <div id="section-action-plan" class="p-5 sm:p-6 rounded-xl bg-surface-container-lowest border border-outline-variant shadow-xs">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-outline-variant">
+          <div class="flex items-center gap-2.5">
+            <div class="h-9 w-9 rounded-lg bg-teal-100 text-teal-800 flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-lg" aria-hidden="true">calendar_clock</span>
+            </div>
+            <div>
+              <h2 class="font-display text-base font-bold text-slate-900">Chronological Smart Action Plan</h2>
+              <p id="action-plan-summary" class="text-xs text-slate-600">
+                Organized dynamically from available hourly forecast data
+              </p>
+            </div>
+          </div>
+          <span id="action-plan-sync-badge" class="px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-surface-container-low text-slate-700 border border-outline-variant">
+            Forecast Sync
+          </span>
+        </div>
+
+        <div id="action-plan-blocks" class="mt-4 space-y-3.5"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- PAGE 3: HOUSEHOLD PERSONAS & EXPLAINABLE INTERVENTIONS                -->
+    <!-- ===================================================================== -->
+    <section id="page-interventions" class="page-view space-y-6" aria-label="Household Personas and Explainable Interventions">
+      <!-- Visual Persona Showcase Cards -->
+      <div class="p-5 sm:p-6 rounded-xl bg-surface-container-lowest border border-outline-variant shadow-xs space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="font-display text-base font-bold text-slate-900">Choose Your Household Profile</h2>
+            <p class="text-xs text-slate-600">Select a persona below to tailor recommendations, timings, and daily actions</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-4 text-xs">
+            <label class="inline-flex items-center gap-2 cursor-pointer text-slate-700 font-medium">
+              <input
+                id="hepa-toggle-page"
+                type="checkbox"
+                class="hepa-input h-4 w-4 rounded border-slate-300 text-primary focus:ring-primary accent-primary"
+              />
+              <span>Indoor HEPA Purifier Available</span>
+            </label>
+            <div class="inline-flex items-center gap-2">
+              <label for="activity-select-page" class="text-slate-700 font-medium">Planned Activity:</label>
+              <select
+                id="activity-select-page"
+                class="activity-select text-xs rounded-lg border-outline-variant bg-surface-container-low py-1.5 pl-2.5 pr-7 text-slate-800 focus:ring-primary focus:border-primary"
+              >
+                <option value="general">General Daily Routine</option>
+                <option value="outdoor_play">Children's Outdoor Play</option>
+                <option value="commute">Road Commute / Errands</option>
+                <option value="exercise">Outdoor Exercise</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" role="radiogroup" aria-label="Visual Household Persona Selector">
+          <button
+            type="button"
+            role="radio"
+            aria-checked="true"
+            data-persona="family"
+            class="persona-visual-card text-left rounded-xl overflow-hidden border-2 border-primary bg-teal-50/40 flex flex-col focus-visible:ring-2 focus-visible:ring-primary"
+          >
+            <div class="h-32 w-full overflow-hidden bg-slate-100">
+              <img src="/assets/family.jpg" alt="Family with young children playing indoors near air purifier" class="w-full h-full object-cover" />
+            </div>
+            <div class="p-3 space-y-1">
+              <div class="font-display text-xs font-bold text-slate-900">Family with Young Children</div>
+              <p class="text-[11px] text-slate-600 leading-snug">Prioritizes lower-concentration play windows &amp; indoor air hygiene.</p>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            role="radio"
+            aria-checked="false"
+            data-persona="elderly"
+            class="persona-visual-card text-left rounded-xl overflow-hidden border border-outline-variant bg-surface-container-lowest flex flex-col focus-visible:ring-2 focus-visible:ring-primary"
+          >
+            <div class="h-32 w-full overflow-hidden bg-slate-100">
+              <img src="/assets/elderly.jpg" alt="Elderly couple relaxing indoors in a protected room" class="w-full h-full object-cover" />
+            </div>
+            <div class="p-3 space-y-1">
+              <div class="font-display text-xs font-bold text-slate-900">Elderly &amp; Asthmatic Members</div>
+              <p class="text-[11px] text-slate-600 leading-snug">Focuses on indoor mobility, symptom readiness &amp; low-exposure hours.</p>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            role="radio"
+            aria-checked="false"
+            data-persona="commuter"
+            class="persona-visual-card text-left rounded-xl overflow-hidden border border-outline-variant bg-surface-container-lowest flex flex-col focus-visible:ring-2 focus-visible:ring-primary"
+          >
+            <div class="h-32 w-full overflow-hidden bg-slate-100">
+              <img src="/assets/commuter.jpg" alt="Two-wheeler commuter wearing helmet and fitted N95 mask" class="w-full h-full object-cover" />
+            </div>
+            <div class="p-3 space-y-1">
+              <div class="font-display text-xs font-bold text-slate-900">Two-Wheeler Commuter</div>
+              <p class="text-[11px] text-slate-600 leading-snug">Covers N95 seal fit, route choices &amp; enclosed transit swaps.</p>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            role="radio"
+            aria-checked="false"
+            data-persona="rwa"
+            class="persona-visual-card text-left rounded-xl overflow-hidden border border-outline-variant bg-surface-container-lowest flex flex-col focus-visible:ring-2 focus-visible:ring-primary"
+          >
+            <div class="h-32 w-full overflow-hidden bg-slate-100">
+              <img src="/assets/rwa.jpg" alt="Residential society shared electric shuttle and wet road misting" class="w-full h-full object-cover" />
+            </div>
+            <div class="p-3 space-y-1">
+              <div class="font-display text-xs font-bold text-slate-900">RWA / Society Secretary</div>
+              <p class="text-[11px] text-slate-600 leading-snug">Drives wet dust control, zero waste burning &amp; carpools.</p>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Explainable Mitigation Recommendations -->
+      <div id="section-interventions" class="flex flex-col gap-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="font-display text-base font-bold text-slate-900">Explainable Mitigation Recommendations</h2>
+            <p class="text-xs text-slate-600">
+              Organized into Low-Emission Routines, Indoor Practices, and Community Alternatives
+            </p>
+          </div>
+          <div role="tablist" aria-label="Filter recommendations by pillar" class="inline-flex flex-wrap p-1 rounded-lg bg-surface-container-low border border-outline-variant text-xs">
+            <button
+              type="button"
+              role="tab"
+              aria-selected="true"
+              data-filter="all"
+              class="filter-btn px-2.5 py-1.5 rounded-md font-semibold bg-surface-container-lowest text-primary shadow-2xs focus-visible:ring-2 focus-visible:ring-primary"
+            >
+              All (3)
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected="false"
+              data-filter="routine"
+              class="filter-btn px-2.5 py-1.5 rounded-md text-slate-600 hover:text-slate-900 focus-visible:ring-2 focus-visible:ring-primary"
+            >
+              Routines
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected="false"
+              data-filter="sanctuary"
+              class="filter-btn px-2.5 py-1.5 rounded-md text-slate-600 hover:text-slate-900 focus-visible:ring-2 focus-visible:ring-primary"
+            >
+              Indoor IAQ
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected="false"
+              data-filter="civic"
+              class="filter-btn px-2.5 py-1.5 rounded-md text-slate-600 hover:text-slate-900 focus-visible:ring-2 focus-visible:ring-primary"
+            >
+              Community
+            </button>
+          </div>
+        </div>
+
+        <div id="interventions-container" class="grid grid-cols-1 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- PAGE 4: METHODOLOGY, TRANSPARENCY & MANUAL CPCB CALCULATOR            -->
+    <!-- ===================================================================== -->
+    <section id="page-methodology" class="page-view space-y-6" aria-label="Methodology and Data Audit">
+      <div id="section-methodology" class="p-5 sm:p-6 rounded-xl bg-surface-container-lowest border border-outline-variant shadow-xs space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-outline-variant pb-3">
+          <div>
+            <h2 class="font-display text-base font-bold text-slate-900">Data Transparency &amp; AQI Methodology Audit</h2>
+            <p class="text-xs text-slate-600">
+              Clear distinction between atmospheric model forecasts, trailing averages, and official CPCB ground monitoring stations
+            </p>
+          </div>
+          <span class="px-2.5 py-1 rounded-full text-[11px] font-mono bg-teal-50 text-teal-900 border border-teal-200">
+            Scientific Honesty Standard
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs leading-relaxed text-slate-700">
+          <div class="p-3.5 rounded-lg bg-surface-container-low border border-outline-variant/60 space-y-1.5">
+            <h3 class="font-display font-bold text-slate-900">1. Atmospheric Model Source</h3>
+            <p>
+              Environmental readings and 24-hour trajectories come from the <strong>Open-Meteo Air Quality API (CAMS global model)</strong> and <strong>Open-Meteo Weather API</strong>. They represent ~40 km regional grid-cell estimates—not direct CPCB CAAQMS ground station measurements.
+            </p>
+          </div>
+          <div class="p-3.5 rounded-lg bg-surface-container-low border border-outline-variant/60 space-y-1.5">
+            <h3 class="font-display font-bold text-slate-900">2. Indicative Indian AQI Rules</h3>
+            <p>
+              CPCB NAQI evaluates 8 pollutants (<code class="font-mono">PM2.5, PM10, NO₂, SO₂, NH₃, Pb</code> over 24h with ≥16h data; <code class="font-mono">CO, O₃</code> over 8h) and requires ≥3 pollutants including PM2.5 or PM10. Because Open-Meteo omits <code class="font-mono">NH₃</code> and <code class="font-mono">Pb</code>, our output is strictly labelled <strong>Indicative Indian AQI (model-derived)</strong>.
+            </p>
+          </div>
+          <div class="p-3.5 rounded-lg bg-surface-container-low border border-outline-variant/60 space-y-1.5">
+            <h3 class="font-display font-bold text-slate-900">3. Exposure vs. Concentration</h3>
+            <p>
+              Outdoor pollutant concentration (<code class="font-mono">µg/m³</code>) differs from personal exposure, potential inhaled dose (affected by breathing rate &amp; mask fit), emissions avoided, and indoor air quality. No outdoor window is promised as completely risk-free.
+            </p>
+          </div>
+        </div>
+
+        <div id="cpcb-coverage-summary" class="text-[11px] font-mono text-slate-600 bg-surface-container-low p-3 rounded-lg border border-outline-variant/60">
+          Loading 8-pollutant CPCB coverage status...
+        </div>
+
+        <!-- Manual CPCB AQI Calculator -->
+        <details open class="rounded-lg bg-surface-container-low border border-outline-variant/80 p-4 text-xs">
+          <summary class="cursor-pointer font-display font-bold text-slate-900 select-none flex items-center justify-between">
+            <span>Manual Station / 8-Pollutant CPCB AQI Calculator (Rules 1–5)</span>
+            <span class="text-[11px] font-mono font-normal text-primary">Interactive Calculator</span>
+          </summary>
+          <p class="mt-2 text-[11px] text-slate-600 leading-relaxed">
+            Enter 24-hr averages (8-hr for CO &amp; O₃) from any manual or CAAQMS station. Individual sub-indices are always computed; overall AQI requires ≥3 pollutants including PM2.5 or PM10.
+          </p>
+          <form id="manual-aqi-form" class="mt-3 grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <label class="flex flex-col gap-1 text-[11px] font-mono text-slate-700">
+              <span>PM2.5 (µg/m³, 24h)</span>
+              <input name="pm2_5" type="number" step="0.1" min="0" placeholder="e.g. 95" class="rounded border-outline-variant bg-white px-2 py-1.5 text-xs" />
+            </label>
+            <label class="flex flex-col gap-1 text-[11px] font-mono text-slate-700">
+              <span>PM10 (µg/m³, 24h)</span>
+              <input name="pm10" type="number" step="0.1" min="0" placeholder="e.g. 160" class="rounded border-outline-variant bg-white px-2 py-1.5 text-xs" />
+            </label>
+            <label class="flex flex-col gap-1 text-[11px] font-mono text-slate-700">
+              <span>NO₂ (µg/m³, 24h)</span>
+              <input name="no2" type="number" step="0.1" min="0" placeholder="e.g. 52" class="rounded border-outline-variant bg-white px-2 py-1.5 text-xs" />
+            </label>
+            <label class="flex flex-col gap-1 text-[11px] font-mono text-slate-700">
+              <span>SO₂ (µg/m³, 24h)</span>
+              <input name="so2" type="number" step="0.1" min="0" placeholder="e.g. 18" class="rounded border-outline-variant bg-white px-2 py-1.5 text-xs" />
+            </label>
+            <label class="flex flex-col gap-1 text-[11px] font-mono text-slate-700">
+              <span>CO (mg/m³, 8h)</span>
+              <input name="co" type="number" step="0.01" min="0" placeholder="e.g. 1.6" class="rounded border-outline-variant bg-white px-2 py-1.5 text-xs" />
+            </label>
+            <label class="flex flex-col gap-1 text-[11px] font-mono text-slate-700">
+              <span>O₃ (µg/m³, 8h)</span>
+              <input name="o3" type="number" step="0.1" min="0" placeholder="e.g. 64" class="rounded border-outline-variant bg-white px-2 py-1.5 text-xs" />
+            </label>
+            <label class="flex flex-col gap-1 text-[11px] font-mono text-slate-700">
+              <span>NH₃ (µg/m³, 24h)</span>
+              <input name="nh3" type="number" step="0.1" min="0" placeholder="Optional" class="rounded border-outline-variant bg-white px-2 py-1.5 text-xs" />
+            </label>
+            <label class="flex flex-col gap-1 text-[11px] font-mono text-slate-700">
+              <span>Pb (µg/m³, 24h)</span>
+              <input name="pb" type="number" step="0.01" min="0" placeholder="Optional" class="rounded border-outline-variant bg-white px-2 py-1.5 text-xs" />
+            </label>
+            <div class="col-span-full flex flex-wrap items-center gap-2 pt-1">
+              <button type="submit" class="px-3.5 py-2 rounded-lg bg-primary text-white font-semibold text-xs hover:bg-primary-dark">
+                Calculate CPCB Sub-Indices &amp; AQI
+              </button>
+              <button type="reset" id="manual-aqi-reset" class="px-3 py-2 rounded-lg bg-white border border-outline-variant text-slate-700 text-xs hover:bg-slate-50">
+                Clear
+              </button>
+            </div>
+          </form>
+          <div id="manual-aqi-result" class="hidden mt-3 p-3 rounded-lg bg-white border border-outline-variant text-xs space-y-1.5"></div>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <!-- ACCESSIBLE INDOOR BREATHING PACING MODAL -->
+  <div
+    id="breathe-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="breathe-modal-title"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4"
+  >
+    <div class="relative w-full max-w-md p-6 sm:p-8 rounded-2xl bg-surface-container-lowest text-slate-900 shadow-2xl flex flex-col items-center text-center gap-5 border border-outline-variant">
+      <button
+        id="close-breathe-x"
+        type="button"
+        aria-label="Close breathing pacing modal"
+        class="absolute top-4 right-4 p-2 rounded-full text-slate-500 hover:text-slate-900 hover:bg-surface-container transition-colors focus-visible:ring-2 focus-visible:ring-primary"
+      >
+        <span class="material-symbols-outlined text-xl" aria-hidden="true">close</span>
+      </button>
+
+      <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-50 border border-teal-200 text-teal-800 text-xs font-semibold uppercase tracking-wider font-mono">
+        <span class="material-symbols-outlined text-sm" aria-hidden="true">spa</span>
+        <span>Relaxation Pacing Guide</span>
+      </div>
+
+      <div class="flex flex-col gap-1">
+        <h3 id="breathe-modal-title" class="font-display text-lg font-bold text-slate-900">
+          Guided 4-7-8 Breathing Pacing
+        </h3>
+        <p class="text-xs text-slate-600 max-w-xs leading-relaxed">
+          Slow paced breathing can help manage stress or worry during severe smog episodes. It does not filter pollutants or treat respiratory conditions.
+        </p>
+      </div>
+
+      <div class="relative flex items-center justify-center w-44 h-44 my-1">
+        <div class="absolute w-40 h-40 rounded-full border-2 border-teal-500/40 animate-breathe-cycle"></div>
+        <div
+          id="breath-indicator-core"
+          class="w-32 h-32 rounded-full bg-teal-50 border-2 border-teal-600 flex flex-col items-center justify-center p-2 shadow-inner"
+        >
+          <span id="breath-phase-text" class="font-mono text-base font-bold text-teal-900" aria-live="polite">Inhale (4s)</span>
+          <span class="text-[10px] text-teal-800 font-medium">Gentle nasal pace</span>
+        </div>
+      </div>
+
+      <div class="p-3 rounded-lg bg-amber-50 border border-amber-200 text-[11px] text-amber-900 text-left flex items-start gap-2">
+        <span class="material-symbols-outlined text-amber-700 text-base mt-0.5" aria-hidden="true">info</span>
+        <div>
+          <strong>Indoor Air Note:</strong> Practice slow breathing only indoors in cleaner, closed/filtered air—avoid deep breathing exercises outdoors during high pollution.
+        </div>
+      </div>
+
+      <button
+        id="close-breathe-done"
+        type="button"
+        class="w-full py-2.5 rounded-lg bg-primary text-white font-semibold text-xs hover:bg-primary-dark transition-colors min-h-[44px] focus-visible:ring-2 focus-visible:ring-primary"
+      >
+        Close &amp; Return to Dashboard
+      </button>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="mt-auto border-t border-outline-variant bg-surface-container-lowest py-5 text-xs text-slate-600">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-2">
+        <span class="font-display font-bold text-slate-800">VayuMitra</span>
+        <span>• AI ClearAir Companion for Urban Exposure Awareness</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-4">
+        <button type="button" data-jump-page="overview" class="jump-page-btn hover:text-primary transition-colors">Overview</button>
+        <button type="button" data-jump-page="forecast" class="jump-page-btn hover:text-primary transition-colors">24h Forecast</button>
+        <button type="button" data-jump-page="interventions" class="jump-page-btn hover:text-primary transition-colors">Interventions</button>
+        <button type="button" data-jump-page="methodology" class="jump-page-btn hover:text-primary transition-colors">Methodology &amp; Audit</button>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

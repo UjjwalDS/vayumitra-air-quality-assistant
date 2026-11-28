@@ -1,0 +1,38 @@
+{
+  "name": "vayumitra-air-quality-assistant",
+  "version": "1.0.0",
+  "description": "VayuMitra — AI ClearAir Companion for urban air-quality awareness and household exposure guidance",
+  "type": "module",
+  "main": "server/index.js",
+  "scripts": {
+    "build:css": "tailwindcss -i ./public/styles/input.css -o ./public/styles/app.css --minify",
+    "prestart": "npm run build:css",
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "test": "node --test tests/unit/*.test.js",
+    "test:e2e": "playwright test"
+  },
+  "keywords": [
+    "air-quality",
+    "aqi",
+    "open-meteo",
+    "gemini",
+    "india",
+    "exposure-awareness"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "@google/genai": "^1.0.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.1.0",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.51.1",
+    "@tailwindcss/forms": "^0.5.10",
+    "tailwindcss": "^3.4.17"
+  }
+}

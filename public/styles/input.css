@@ -1,0 +1,388 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    overscroll-behavior: none;
+  }
+}
+
+/* Custom subtle scrollbars matching Breathable Minimalism */
+.custom-scroll::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+.custom-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.custom-scroll::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4px;
+}
+.custom-scroll::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Smooth page view transition animations */
+@keyframes pageFadeSlide {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.page-view {
+  display: none;
+}
+
+.page-view.page-active {
+  display: block;
+  animation: pageFadeSlide 280ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Smooth persona button & card transitions */
+.persona-tab,
+.persona-visual-card {
+  transition:
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 220ms ease,
+    border-color 220ms ease,
+    color 220ms ease;
+  will-change: transform;
+}
+
+.persona-tab:hover,
+.persona-visual-card:hover {
+  transform: translateY(-2px);
+}
+
+.persona-tab:active,
+.persona-visual-card:active {
+  transform: scale(0.98);
+}
+
+.persona-tab[aria-checked="true"],
+.persona-visual-card[aria-checked="true"] {
+  box-shadow: 0 8px 20px -6px rgba(15, 118, 110, 0.35);
+}
+
+.persona-visual-card img {
+  transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.persona-visual-card:hover img {
+  transform: scale(1.04);
+}
+
+/* Smooth interactive cards */
+.interactive-card {
+  transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 220ms ease;
+}
+
+.interactive-card:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px -8px rgba(15, 23, 42, 0.08);
+}
+
+/* 4-7-8 breathing ring animation */
+@keyframes breatheGuide {
+  0%,
+  100% {
+    transform: scale(1);
+    border-color: rgba(15, 118, 110, 0.35);
+  }
+  21% {
+    transform: scale(1.32);
+    border-color: rgba(15, 118, 110, 0.9);
+  }
+  58% {
+    transform: scale(1.32);
+    border-color: rgba(13, 148, 136, 0.9);
+  }
+}
+
+.animate-breathe-cycle {
+  animation: breatheGuide 19s infinite ease-in-out;
+}
+
+/* 8-bit VayuBot AQI-reactive animations */
+@keyframes botFloatIdle {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes botCautionBob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  35% {
+    transform: translateY(-2px) rotate(-1.5deg);
+  }
+  70% {
+    transform: translateY(-2px) rotate(1.5deg);
+  }
+}
+
+@keyframes botMaskAlert {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-3px) scale(1.02);
+  }
+}
+
+@keyframes botSeverePulse {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-3px) scale(1.04);
+  }
+}
+
+@keyframes botEyeBlink {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  96% {
+    transform: scaleY(0.15);
+  }
+}
+
+@keyframes botWaveArm {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(-10deg);
+  }
+}
+
+@keyframes botBeaconGlow {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@keyframes pixelMoteDrift {
+  0% {
+    transform: translateX(-14px) translateY(2px);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.75;
+  }
+  75% {
+    opacity: 0.75;
+  }
+  100% {
+    transform: translateX(88px) translateY(-8px);
+    opacity: 0;
+  }
+}
+
+/* Smooth vector companion animations (wind-reactive duration via --wind-duration / --sway-duration) */
+@keyframes vayuCloudDriftA {
+  0% {
+    transform: translateX(-18px);
+  }
+  50% {
+    transform: translateX(18px);
+  }
+  100% {
+    transform: translateX(-18px);
+  }
+}
+
+@keyframes vayuCloudDriftB {
+  0% {
+    transform: translateX(14px);
+  }
+  50% {
+    transform: translateX(-16px);
+  }
+  100% {
+    transform: translateX(14px);
+  }
+}
+
+@keyframes vayuWindStream {
+  0% {
+    transform: translateX(-10px);
+    opacity: 0.2;
+  }
+  50% {
+    transform: translateX(8px);
+    opacity: 0.7;
+  }
+  100% {
+    transform: translateX(22px);
+    opacity: 0.15;
+  }
+}
+
+@keyframes vayuScarfSway {
+  0%,
+  100% {
+    transform: rotate(0deg) skewX(0deg);
+  }
+  50% {
+    transform: rotate(-6deg) skewX(4deg);
+  }
+}
+
+.vayu-cloud-a {
+  animation: vayuCloudDriftA var(--wind-duration, 10s) ease-in-out infinite;
+}
+
+.vayu-cloud-b {
+  animation: vayuCloudDriftB calc(var(--wind-duration, 10s) * 1.25) ease-in-out infinite;
+}
+
+.vayu-wind-lines {
+  animation: vayuWindStream calc(var(--wind-duration, 8s) * 0.75) ease-in-out infinite;
+}
+
+.vayu-scarf-sway {
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: vayuScarfSway var(--sway-duration, 2.8s) ease-in-out infinite;
+}
+
+.vayu-idle {
+  animation: botFloatIdle 2.8s ease-in-out infinite;
+}
+
+.vayu-caution {
+  animation: botCautionBob 3.2s ease-in-out infinite;
+}
+
+.vayu-mask {
+  animation: botMaskAlert 2.4s ease-in-out infinite;
+}
+
+.vayu-severe {
+  animation: botSeverePulse 1.6s ease-in-out infinite;
+}
+
+.vayu-static {
+  animation: none;
+}
+
+.vayubot-eyes {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: botEyeBlink 4.2s infinite;
+}
+
+.vayubot-wave-arm {
+  transform-box: fill-box;
+  transform-origin: bottom left;
+  animation: botWaveArm 1.4s ease-in-out infinite;
+}
+
+.vayubot-beacon {
+  animation: botBeaconGlow 1.6s ease-in-out infinite;
+}
+
+.vayubot-sparkles {
+  animation: botBeaconGlow 2.1s ease-in-out infinite;
+}
+
+.pixel-mote {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: 1px;
+  pointer-events: none;
+  animation: pixelMoteDrift 3.4s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-breathe-cycle,
+  .vayubot-sprite,
+  .vayu-body-group,
+  .vayu-cloud-a,
+  .vayu-cloud-b,
+  .vayu-wind-lines,
+  .vayu-scarf-sway,
+  .vayubot-eyes,
+  .vayubot-wave-arm,
+  .vayubot-beacon,
+  .vayubot-sparkles,
+  .pixel-mote,
+  .page-view.page-active {
+    animation: none !important;
+  }
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* WCAG AA/AAA High-Contrast mode without CSS filter */
+html.high-contrast body {
+  background-color: #ffffff;
+  color: #020617;
+}
+
+html.high-contrast .bg-surface,
+html.high-contrast .bg-surface-container-low {
+  background-color: #f1f5f9 !important;
+}
+
+html.high-contrast .bg-surface-container-lowest {
+  background-color: #ffffff !important;
+}
+
+html.high-contrast .border-outline-variant,
+html.high-contrast .border-outline-variant\/60 {
+  border-color: #334155 !important;
+}
+
+html.high-contrast .text-slate-400,
+html.high-contrast .text-slate-500,
+html.high-contrast .text-slate-600,
+html.high-contrast .text-on-surface-variant {
+  color: #0f172a !important;
+}
+
+html.high-contrast .bg-primary {
+  background-color: #064e3b !important;
+}
+
+html.high-contrast .text-primary {
+  color: #064e3b !important;
+}

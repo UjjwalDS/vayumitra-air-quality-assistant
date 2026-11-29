@@ -258,7 +258,7 @@ test.describe("VayuMitra Browser E2E Verification", () => {
     // AI Assistant submission (live Gemini or transparent fallback)
     await page.locator("#chat-input-field").fill("What is the difference between AQI and PM2.5?");
     await page.locator("#chat-submit-btn").click();
-    await expect(page.locator("#chat-messages-container")).toContainText("Direct Answer:", { timeout: 20000 });
+    await expect(page.locator("#chat-messages-container")).toContainText("Direct Answer:", { timeout: 30000 });
 
     // Switch to Page 2: 24h Forecast & Plan
     await page.locator('.nav-tab[data-page="forecast"]').click();

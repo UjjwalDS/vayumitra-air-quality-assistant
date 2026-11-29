@@ -326,6 +326,50 @@ describe("Air Quality Service, API Validation & Gemini Integration", () => {
       assert.equal(recData.companionPlaybook.persona, "rwa");
       assert.equal(recData.interventions.length, 3);
       assert.equal(recData.checklist.reduce((s, item) => s + item.weight, 0), 100);
+
+      // Browser-fetched Open-Meteo normalization endpoint
+      const normRes = await fetch(`${baseUrl}/api/air-quality/normalize`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          lat: 28.4595,
+          lon: 77.0266,
+          label: "Gurugram, Haryana",
+          persona: "commuter",
+          hasHepaFilter: true,
+          activity: "commute",
+          aqData: {
+            latitude: 28.45,
+            longitude: 77.02,
+            timezone: "Asia/Kolkata",
+            timezone_abbreviation: "IST",
+            current: { time: "2026-11-29T20:00", pm2_5: 190, pm10: 250, nitrogen_dioxide: 60 },
+            hourly: {
+              time: ["2026-11-29T20:00"],
+              pm2_5: [190],
+              pm10: [250],
+              nitrogen_dioxide: [60]
+            }
+          },
+          wxData: {
+            current: { time: "2026-11-29T20:00", temperature_2m: 19, relative_humidity_2m: 62, wind_speed_10m: 5.5 }
+          }
+        })
+      });
+      assert.equal(normRes.status, 200);
+      const normData = await normRes.json();
+      assert.equal(normData.location.label, "Gurugram, Haryana");
+      assert.equal(normData.persona.key, "commuter");
+      assert.equal(normData.metadata.isDemo, false);
+      assert.equal(normData.pollutants.pm2_5.value, 190);
+      assert.equal(normData.companionPlaybook.steps.length, 4);
+
+      const badNormRes = await fetch(`${baseUrl}/api/air-quality/normalize`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ lat: 999, lon: 77, aqData: {} })
+      });
+      assert.equal(badNormRes.status, 400);
     });
   });
 });

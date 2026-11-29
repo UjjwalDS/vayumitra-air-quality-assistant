@@ -7,27 +7,50 @@ import { PRESET_LOCATIONS, createDemoDataset } from "../data/presetLocations.js"
 
 export { PRESET_LOCATIONS };
 
-const CACHE_TTL_MS = 10 * 60 * 1000;
+const CACHE_TTL_MS = 15 * 60 * 1000;
 const UPSTREAM_TIMEOUT_MS = 8000;
+const RETRYABLE_STATUS = new Set([429, 502, 503, 504]);
 
 const cacheStore = new Map();
 
 /**
- * Fetches JSON from an upstream endpoint with an AbortController timeout.
+ * Fetches JSON from an upstream endpoint with an AbortController timeout and single transient retry.
  */
-
-async function fetchWithTimeout(url, timeoutMs = UPSTREAM_TIMEOUT_MS) {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
-  try {
-    const res = await fetch(url, { signal: controller.signal });
-    if (!res.ok) {
-      throw new Error(`Upstream HTTP ${res.status}`);
+async function fetchWithTimeout(url, timeoutMs = UPSTREAM_TIMEOUT_MS, retries = 1) {
+  let lastError;
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      const res = await fetch(url, {
+        signal: controller.signal,
+        headers: {
+          "User-Agent": "VayuMitra/1.0 (+https://github.com/UjjwalDS/vayumitra-air-quality-assistant)"
+        }
+      });
+      if (!res.ok) {
+        const err = new Error(`Upstream HTTP ${res.status}`);
+        err.status = res.status;
+        if (attempt < retries && RETRYABLE_STATUS.has(res.status)) {
+          lastError = err;
+          await new Promise((resolve) => setTimeout(resolve, 600));
+          continue;
+        }
+        throw err;
+      }
+      return await res.json();
+    } catch (err) {
+      lastError = err;
+      if (attempt < retries && !err.status) {
+        await new Promise((resolve) => setTimeout(resolve, 600));
+        continue;
+      }
+      throw err;
+    } finally {
+      clearTimeout(timer);
     }
-    return await res.json();
-  } finally {
-    clearTimeout(timer);
   }
+  throw lastError;
 }
 
 export async function searchLocations(query) {
@@ -518,6 +541,18 @@ export async function getAirQualityData({
     }
     throw err;
   }
+}
+
+/**
+ * Stores a normalized air-quality snapshot in the server cache by rounded coordinates.
+ */
+export function storeCachedAirQuality(latitude, longitude, payload) {
+  if (typeof latitude !== "number" || typeof longitude !== "number" || !payload) return;
+  const cacheKey = `${latitude.toFixed(2)},${longitude.toFixed(2)}`;
+  cacheStore.set(cacheKey, {
+    cachedAt: Date.now(),
+    payload
+  });
 }
 
 export function clearAirQualityCache() {

@@ -8,8 +8,10 @@ import rateLimit from "express-rate-limit";
 import { z } from "zod";
 import {
   getAirQualityData,
+  normalizeOpenMeteoPayload,
   PRESET_LOCATIONS,
-  searchLocations
+  searchLocations,
+  storeCachedAirQuality
 } from "./services/airQualityService.js";
 import { calculateIndicativeIndianAqi } from "./services/aqiCalculator.js";
 import {
@@ -71,7 +73,12 @@ export function createApp({ airQualityFetcher = getAirQualityData, locationSearc
           styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
           fontSrc: ["'self'", "https://fonts.gstatic.com"],
           imgSrc: ["'self'", "data:"],
-          connectSrc: ["'self'"],
+          connectSrc: [
+            "'self'",
+            "https://air-quality-api.open-meteo.com",
+            "https://api.open-meteo.com",
+            "https://geocoding-api.open-meteo.com"
+          ],
           objectSrc: ["'none'"],
           baseUri: ["'self'"],
           formAction: ["'self'"],
@@ -86,7 +93,7 @@ export function createApp({ airQualityFetcher = getAirQualityData, locationSearc
     app.use(cors({ origin: corsOrigin }));
   }
 
-  app.use(express.json({ limit: "64kb" }));
+  app.use(express.json({ limit: "256kb" }));
 
   const dataLimiter = rateLimit({
     windowMs: 60 * 1000,
@@ -124,6 +131,38 @@ export function createApp({ airQualityFetcher = getAirQualityData, locationSearc
     res.json({ results: PRESET_LOCATIONS });
   });
 
+  function buildPersonalizedBundle({ envData, persona, hasHepaFilter, activity }) {
+    const actionPlan = buildChronologicalActionPlan({
+      hourlyForecast: envData.hourlyForecast || [],
+      persona,
+      hasHepaFilter,
+      plannedActivity: activity
+    });
+    const interventions = buildInterventions({
+      environmentalData: envData,
+      actionPlan,
+      persona,
+      hasHepaFilter,
+      plannedActivity: activity
+    });
+    const checklist = buildChecklistForPersona(persona, hasHepaFilter);
+    const companionPlaybook = buildCompanionPlaybook({
+      environmentalData: envData,
+      actionPlan,
+      persona,
+      hasHepaFilter,
+      plannedActivity: activity
+    });
+    return {
+      persona: PERSONA_META[persona],
+      preferences: { hasHepaFilter, plannedActivity: activity },
+      actionPlan,
+      interventions,
+      checklist,
+      companionPlaybook
+    };
+  }
+
   app.get("/api/air-quality", dataLimiter, async (req, res) => {
     const parsed = airQualityQuerySchema.safeParse(req.query);
     if (!parsed.success) {
@@ -144,40 +183,13 @@ export function createApp({ airQualityFetcher = getAirQualityData, locationSearc
         demo: demo === "true"
       });
 
-      const actionPlan = buildChronologicalActionPlan({
-        hourlyForecast: envData.hourlyForecast,
-        persona,
-        hasHepaFilter,
-        plannedActivity: activity
-      });
-
-      const interventions = buildInterventions({
-        environmentalData: envData,
-        actionPlan,
-        persona,
-        hasHepaFilter,
-        plannedActivity: activity
-      });
-
-      const checklist = buildChecklistForPersona(persona, hasHepaFilter);
-      const companionPlaybook = buildCompanionPlaybook({
-        environmentalData: envData,
-        actionPlan,
-        persona,
-        hasHepaFilter,
-        plannedActivity: activity
-      });
-
+      const bundle = buildPersonalizedBundle({ envData, persona, hasHepaFilter, activity });
       return res.json({
         ...envData,
-        persona: PERSONA_META[persona],
-        preferences: { hasHepaFilter, plannedActivity: activity },
-        actionPlan,
-        interventions,
-        checklist,
-        companionPlaybook
+        ...bundle
       });
     } catch (err) {
+      console.error("[air-quality] Upstream fetch failed:", err?.message || err);
       return res.status(502).json({
         error: "Unable to fetch environmental model data from Open-Meteo.",
         canRetry: true,
@@ -185,6 +197,40 @@ export function createApp({ airQualityFetcher = getAirQualityData, locationSearc
         detail: process.env.NODE_ENV === "development" ? err.message : undefined
       });
     }
+  });
+
+  app.post("/api/air-quality/normalize", dataLimiter, (req, res) => {
+    const normalizeSchema = z.object({
+      lat: z.coerce.number().min(-90).max(90),
+      lon: z.coerce.number().min(-180).max(180),
+      label: z.string().trim().max(120).optional(),
+      persona: z.enum(["family", "elderly", "commuter", "rwa"]).default("family"),
+      hasHepaFilter: z.boolean().optional().default(false),
+      activity: z.enum(["general", "outdoor_play", "commute", "exercise"]).optional().default("general"),
+      aqData: z.object({ current: z.record(z.any()).optional(), hourly: z.record(z.any()).optional() }).passthrough(),
+      wxData: z.record(z.any()).nullable().optional()
+    });
+
+    const parsed = normalizeSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({ error: "Invalid Open-Meteo normalization payload" });
+    }
+
+    const { lat, lon, label, persona, hasHepaFilter, activity, aqData, wxData } = parsed.data;
+    const envData = normalizeOpenMeteoPayload({
+      aqData,
+      wxData: wxData || null,
+      locationLabel: label,
+      requestedLat: lat,
+      requestedLon: lon
+    });
+    storeCachedAirQuality(lat, lon, envData);
+    const bundle = buildPersonalizedBundle({ envData, persona, hasHepaFilter, activity });
+
+    return res.json({
+      ...envData,
+      ...bundle
+    });
   });
 
   app.post("/api/recommendations", dataLimiter, (req, res) => {
@@ -199,35 +245,14 @@ export function createApp({ airQualityFetcher = getAirQualityData, locationSearc
       return res.status(400).json({ error: "Invalid recommendation request body" });
     }
     const { persona, hasHepaFilter, plannedActivity, environmentalData } = parsed.data;
-    const actionPlan = buildChronologicalActionPlan({
-      hourlyForecast: environmentalData.hourlyForecast || [],
-      persona,
-      hasHepaFilter,
-      plannedActivity
-    });
-    const interventions = buildInterventions({
-      environmentalData,
-      actionPlan,
-      persona,
-      hasHepaFilter,
-      plannedActivity
-    });
-    const checklist = buildChecklistForPersona(persona, hasHepaFilter);
-    const companionPlaybook = buildCompanionPlaybook({
-      environmentalData,
-      actionPlan,
-      persona,
-      hasHepaFilter,
-      plannedActivity
-    });
-    return res.json({
-      persona: PERSONA_META[persona],
-      preferences: { hasHepaFilter, plannedActivity },
-      actionPlan,
-      interventions,
-      checklist,
-      companionPlaybook
-    });
+    return res.json(
+      buildPersonalizedBundle({
+        envData: environmentalData,
+        persona,
+        hasHepaFilter,
+        activity: plannedActivity
+      })
+    );
   });
 
   app.post("/api/aqi/calculate", dataLimiter, (req, res) => {

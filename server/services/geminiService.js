@@ -160,7 +160,7 @@ function buildDeterministicFallback({ question, context, reason }) {
   };
 }
 
-export function createGeminiService({ apiKey, model, fallbackModels, clientFactory } = {}) {
+export function createGeminiService({ apiKey, model, fallbackModels, clientFactory, callTimeoutMs = 8000 } = {}) {
   const configuredKey = (apiKey ?? process.env.GEMINI_API_KEY ?? "").trim();
   const configuredModel = (model ?? process.env.GEMINI_MODEL ?? "gemini-4-hydrogen").trim() || "gemini-4-hydrogen";
   const envFallbacks = (process.env.GEMINI_FALLBACK_MODELS ?? "gemini-3.5-flash,gemini-3.5-flash-lite")
@@ -239,30 +239,51 @@ export function createGeminiService({ apiKey, model, fallbackModels, clientFacto
       let usedModel = configuredModel;
       let lastErr;
 
+      const callWithTimeout = (promise) => {
+        let timer;
+        const timeoutPromise = new Promise((_, reject) => {
+          timer = setTimeout(() => {
+            const timeoutErr = new Error("Gemini request timed out");
+            timeoutErr.status = 504;
+            reject(timeoutErr);
+          }, callTimeoutMs);
+        });
+        return Promise.race([promise, timeoutPromise]).finally(() => clearTimeout(timer));
+      };
+
       for (const candidate of candidateModels) {
         for (let attempt = 0; attempt < 2; attempt++) {
           try {
-            response = await ai.models.generateContent({
-              model: candidate,
-              contents,
-              config: {
-                systemInstruction: buildSystemInstruction(),
-                responseMimeType: "application/json",
-                responseSchema: RESPONSE_SCHEMA,
-                temperature: 0.2
-              }
-            });
+            response = await callWithTimeout(
+              ai.models.generateContent({
+                model: candidate,
+                contents,
+                config: {
+                  systemInstruction: buildSystemInstruction(),
+                  responseMimeType: "application/json",
+                  responseSchema: RESPONSE_SCHEMA,
+                  temperature: 0.2
+                }
+              })
+            );
             usedModel = candidate;
             break;
           } catch (err) {
             lastErr = err;
             const msg = String(err?.message || "");
-            const isTransient = err?.status === 503 || err?.status === 429 || msg.includes("503") || msg.includes("429") || msg.includes("UNAVAILABLE");
-            if (attempt === 0 && isTransient) {
+            const isTransient =
+              err?.status === 503 ||
+              err?.status === 504 ||
+              err?.status === 429 ||
+              msg.includes("503") ||
+              msg.includes("429") ||
+              msg.includes("UNAVAILABLE") ||
+              msg.includes("timed out");
+            if (attempt === 0 && isTransient && candidate === candidateModels[0]) {
               await new Promise((r) => setTimeout(r, 450));
               continue;
             }
-            // Try next fallback model if transient or model unavailable
+            // Try next fallback model immediately if transient or model unavailable
             if (isTransient || err?.status === 404) {
               break;
             }

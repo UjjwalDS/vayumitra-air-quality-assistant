@@ -9,6 +9,7 @@
     "prestart": "npm run build:css",
     "start": "node server/index.js",
     "dev": "node --watch server/index.js",
+    "lint": "eslint server public/js tests",
     "test": "node --test tests/unit/*.test.js",
     "test:e2e": "playwright test"
   },
@@ -33,6 +34,7 @@
     "zod": "^3.24.2"
   },
   "devDependencies": {
-    "@playwright/test": "^1.51.1"
+    "@playwright/test": "^1.51.1",
+    "eslint": "^10.16.0"
   }
 }

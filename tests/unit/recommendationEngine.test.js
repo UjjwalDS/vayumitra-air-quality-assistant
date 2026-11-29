@@ -3,8 +3,10 @@ import assert from "node:assert/strict";
 import {
   buildChecklistForPersona,
   buildChronologicalActionPlan,
+  buildCompanionPlaybook,
   buildInterventions
 } from "../../server/services/recommendationEngine.js";
+import { getBotTheme, getWindSpeedProfile } from "../../public/js/vayubot.js";
 
 describe("Deterministic Recommendation & Chronological Action Engine", () => {
   it("determines best and worst windows dynamically from forecast values (even if morning is cleaner than afternoon)", () => {
@@ -93,9 +95,66 @@ describe("Deterministic Recommendation & Chronological Action Engine", () => {
   it("builds persona-specific checklists whose weights sum consistently to 100", () => {
     for (const persona of ["family", "elderly", "commuter", "rwa"]) {
       const items = buildChecklistForPersona(persona, true);
+      const noHepaItems = buildChecklistForPersona(persona, false);
       assert.ok(items.length >= 4);
-      const sum = items.reduce((acc, i) => acc + i.weight, 0);
-      assert.equal(sum, 100);
+      assert.equal(items.reduce((acc, i) => acc + i.weight, 0), 100);
+      assert.equal(noHepaItems.reduce((acc, i) => acc + i.weight, 0), 100);
     }
+  });
+
+  it("tailors companion playbook steps, HEPA advice, activity hints, and wind insights across all 4 personas", () => {
+    const sampleEnv = {
+      location: { label: "Anand Vihar, Delhi" },
+      pollutants: { pm2_5: { value: 210 } },
+      scales: { indian_indicative: { value: 369, category: "Very Poor" } },
+      weather: { windSpeed: { value: 2.8 }, temperature: { value: 14 }, humidity: { value: 78 } }
+    };
+    const actionPlan = buildChronologicalActionPlan({
+      hourlyForecast: [{ hourLabel: "14:00", pm2_5: 112, indianIndicativeAqi: 273, windSpeed: 9, temperature: 21 }],
+      persona: "family",
+      hasHepaFilter: true,
+      plannedActivity: "exercise"
+    });
+
+    for (const persona of ["family", "elderly", "commuter", "rwa"]) {
+      const playbookWithHepa = buildCompanionPlaybook({
+        environmentalData: sampleEnv,
+        actionPlan,
+        persona,
+        hasHepaFilter: true,
+        plannedActivity: "exercise"
+      });
+      const playbookNoHepa = buildCompanionPlaybook({
+        environmentalData: {
+          ...sampleEnv,
+          weather: { windSpeed: { value: 12.5 }, temperature: { value: 20 }, humidity: { value: 50 } }
+        },
+        actionPlan,
+        persona,
+        hasHepaFilter: false,
+        plannedActivity: "commute"
+      });
+
+      assert.equal(playbookWithHepa.persona, persona);
+      assert.equal(playbookWithHepa.steps.length, 4);
+      assert.equal(playbookWithHepa.quickPrompts.length, 3);
+      assert.match(playbookWithHepa.windInsight, /calm/i);
+      assert.match(playbookNoHepa.windInsight, /Brisk wind/i);
+      assert.ok(playbookWithHepa.greeting.includes("369"));
+      assert.ok(playbookWithHepa.greeting.includes("Anand Vihar, Delhi"));
+    }
+  });
+
+  it("computes wind animation profiles and companion gear flags accurately across thresholds", () => {
+    assert.equal(getWindSpeedProfile(null).label, "Calm");
+    assert.match(getWindSpeedProfile(2.1).label, /Stagnant/);
+    assert.match(getWindSpeedProfile(6.4).label, /Light Breeze/);
+    assert.match(getWindSpeedProfile(14.2).label, /Brisk Wind/);
+
+    const goodTheme = getBotTheme("good");
+    const severeTheme = getBotTheme("severe");
+    assert.equal(goodTheme.hasMask, false);
+    assert.equal(severeTheme.hasMask, true);
+    assert.equal(severeTheme.hasVisor, true);
   });
 });

@@ -4,7 +4,8 @@ import { createApp } from "../../server/index.js";
 import {
   clearAirQualityCache,
   getAirQualityData,
-  normalizeOpenMeteoPayload
+  normalizeOpenMeteoPayload,
+  searchLocations
 } from "../../server/services/airQualityService.js";
 import { createGeminiService } from "../../server/services/geminiService.js";
 
@@ -125,7 +126,7 @@ describe("Air Quality Service, API Validation & Gemini Integration", () => {
   it("validates query/body inputs and falls back transparently when Gemini is not configured", async () => {
     const geminiSvc = createGeminiService({ apiKey: "" });
     const app = createApp({
-      airQualityFetcher: async ({ latitude, longitude, locationLabel, demo }) =>
+      airQualityFetcher: async ({ latitude, longitude, locationLabel, demo: _demo }) =>
         getAirQualityData({ latitude, longitude, locationLabel, demo: true }),
       geminiSvc
     });
@@ -250,5 +251,81 @@ describe("Air Quality Service, API Validation & Gemini Integration", () => {
     assert.equal(result.mode, "gemini");
     assert.equal(result.isFallback, false);
     assert.equal(result.model, "gemini-3.5-flash");
+  });
+
+  it("validates health, location presets, manual AQI 400 errors, recommendations POST, and cache/offline behavior", async () => {
+    clearAirQualityCache();
+
+    // Empty location search returns preset Indian cities without external HTTP
+    const presetSearch = await searchLocations("   ");
+    assert.equal(presetSearch.source, "preset_indian_cities");
+    assert.ok(presetSearch.results.length >= 8);
+
+    // Uncached upstream failure surfaces clear error
+    await assert.rejects(
+      () =>
+        getAirQualityData({
+          latitude: 19.076,
+          longitude: 72.8777,
+          locationLabel: "Mumbai",
+          fetchFn: async () => {
+            throw new Error("Upstream timeout");
+          }
+        }),
+      /Upstream timeout/
+    );
+
+    const geminiSvc = createGeminiService({ apiKey: "" });
+    const app = createApp({
+      airQualityFetcher: async ({ latitude, longitude, locationLabel }) =>
+        getAirQualityData({ latitude, longitude, locationLabel, demo: true }),
+      geminiSvc
+    });
+
+    await withServer(app, async (baseUrl) => {
+      const healthRes = await fetch(`${baseUrl}/api/health`);
+      assert.equal(healthRes.status, 200);
+      const healthData = await healthRes.json();
+      assert.equal(healthData.status, "ok");
+      assert.equal(healthData.geminiConfigured, false);
+
+      const presetsRes = await fetch(`${baseUrl}/api/locations/presets`);
+      assert.equal(presetsRes.status, 200);
+      const presetsData = await presetsRes.json();
+      assert.ok(Array.isArray(presetsData.results) && presetsData.results.length >= 8);
+
+      // Negative concentration rejected with 400
+      const badManual = await fetch(`${baseUrl}/api/aqi/calculate`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ pm2_5: -10, pm10: 100 })
+      });
+      assert.equal(badManual.status, 400);
+
+      // Personalized recommendations POST includes companionPlaybook & checklist
+      const recRes = await fetch(`${baseUrl}/api/recommendations`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          persona: "rwa",
+          hasHepaFilter: true,
+          plannedActivity: "exercise",
+          environmentalData: {
+            location: { label: "Lucknow" },
+            pollutants: { pm2_5: { value: 185 }, pm10: { value: 260 }, no2: { value: 65 } },
+            weather: { windSpeed: { value: 4.5 }, temperature: { value: 18 }, humidity: { value: 65 } },
+            scales: { indian_indicative: { value: 350, category: "Very Poor" } },
+            hourlyForecast: [
+              { hourLabel: "14:00", pm2_5: 105, indianIndicativeAqi: 250, windSpeed: 8.2, temperature: 21 }
+            ]
+          }
+        })
+      });
+      assert.equal(recRes.status, 200);
+      const recData = await recRes.json();
+      assert.equal(recData.companionPlaybook.persona, "rwa");
+      assert.equal(recData.interventions.length, 3);
+      assert.equal(recData.checklist.reduce((s, item) => s + item.weight, 0), 100);
+    });
   });
 });

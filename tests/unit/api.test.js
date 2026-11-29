@@ -212,4 +212,43 @@ describe("Air Quality Service, API Validation & Gemini Integration", () => {
     assert.equal(result.model, "gemini-4-hydrogen");
     assert.deepEqual(result.structured, mockStructured);
   });
+
+  it("fails over automatically to secondary Gemini model on 503 UNAVAILABLE", async () => {
+    const mockStructured = {
+      directAnswer: "Keep windows closed for now.",
+      recommendation: "Run indoor HEPA if available.",
+      reasoning: "PM2.5 is elevated.",
+      relevantDataUsed: "PM2.5 145 µg/m³.",
+      limitations: "CAMS model estimate.",
+      sources: ["Open-Meteo Air Quality API"],
+      cautionLevel: "high",
+      medicalDisclaimer: "Consult your doctor for asthma."
+    };
+
+    const geminiSvc = createGeminiService({
+      apiKey: "test-key-1234567890",
+      model: "gemini-4-hydrogen",
+      fallbackModels: ["gemini-3.5-flash"],
+      clientFactory: () => ({
+        models: {
+          generateContent: async ({ model }) => {
+            if (model === "gemini-4-hydrogen") {
+              const err = new Error("503 UNAVAILABLE");
+              err.status = 503;
+              throw err;
+            }
+            return { text: JSON.stringify(mockStructured) };
+          }
+        }
+      })
+    });
+
+    const result = await geminiSvc.askAssistant({
+      question: "Should I open windows?",
+      context: { persona: "family" }
+    });
+    assert.equal(result.mode, "gemini");
+    assert.equal(result.isFallback, false);
+    assert.equal(result.model, "gemini-3.5-flash");
+  });
 });

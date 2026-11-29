@@ -160,9 +160,16 @@ function buildDeterministicFallback({ question, context, reason }) {
   };
 }
 
-export function createGeminiService({ apiKey, model, clientFactory } = {}) {
+export function createGeminiService({ apiKey, model, fallbackModels, clientFactory } = {}) {
   const configuredKey = (apiKey ?? process.env.GEMINI_API_KEY ?? "").trim();
   const configuredModel = (model ?? process.env.GEMINI_MODEL ?? "gemini-4-hydrogen").trim() || "gemini-4-hydrogen";
+  const envFallbacks = (process.env.GEMINI_FALLBACK_MODELS ?? "gemini-3.5-flash,gemini-3.5-flash-lite")
+    .split(",")
+    .map((m) => m.trim())
+    .filter(Boolean);
+  const candidateModels = Array.from(
+    new Set([configuredModel, ...(fallbackModels ?? envFallbacks)])
+  );
 
   function isConfigured() {
     return Boolean(
@@ -229,29 +236,40 @@ export function createGeminiService({ apiKey, model, clientFactory } = {}) {
       contents.push({ role: "user", parts: [{ text: promptText }] });
 
       let response;
+      let usedModel = configuredModel;
       let lastErr;
-      for (let attempt = 0; attempt < 2; attempt++) {
-        try {
-          response = await ai.models.generateContent({
-            model: configuredModel,
-            contents,
-            config: {
-              systemInstruction: buildSystemInstruction(),
-              responseMimeType: "application/json",
-              responseSchema: RESPONSE_SCHEMA,
-              temperature: 0.2
+
+      for (const candidate of candidateModels) {
+        for (let attempt = 0; attempt < 2; attempt++) {
+          try {
+            response = await ai.models.generateContent({
+              model: candidate,
+              contents,
+              config: {
+                systemInstruction: buildSystemInstruction(),
+                responseMimeType: "application/json",
+                responseSchema: RESPONSE_SCHEMA,
+                temperature: 0.2
+              }
+            });
+            usedModel = candidate;
+            break;
+          } catch (err) {
+            lastErr = err;
+            const msg = String(err?.message || "");
+            const isTransient = err?.status === 503 || err?.status === 429 || msg.includes("503") || msg.includes("429") || msg.includes("UNAVAILABLE");
+            if (attempt === 0 && isTransient) {
+              await new Promise((r) => setTimeout(r, 450));
+              continue;
             }
-          });
-          break;
-        } catch (err) {
-          lastErr = err;
-          const isTransient = err?.status === 503 || err?.status === 429 || String(err?.message || "").includes("503");
-          if (attempt === 0 && isTransient) {
-            await new Promise((r) => setTimeout(r, 900));
-            continue;
+            // Try next fallback model if transient or model unavailable
+            if (isTransient || err?.status === 404) {
+              break;
+            }
+            throw err;
           }
-          throw err;
         }
+        if (response) break;
       }
       if (!response && lastErr) throw lastErr;
 
@@ -265,7 +283,7 @@ export function createGeminiService({ apiKey, model, clientFactory } = {}) {
         mode: "gemini",
         isFallback: false,
         fallbackReason: null,
-        model: configuredModel,
+        model: usedModel,
         structured: parsed
       };
     } catch (err) {

@@ -1,20 +1,40 @@
 /**
- * Shared DOM element builder, AQI tier styling tokens, and timestamp formatters.
+ * Shared DOM element builders, AQI tier styling tokens, and timestamp formatters.
  */
 
 /**
  * Creates a DOM element with optional class list and plain-text content (XSS-safe).
- *
- * @param {string} tag
- * @param {string} [className]
- * @param {string|number|null} [text]
- * @returns {HTMLElement}
  */
 export function el(tag, className, text) {
   const node = document.createElement(tag);
   if (className) node.className = className;
   if (text !== undefined && text !== null) node.textContent = String(text);
   return node;
+}
+
+/**
+ * Safely sets `textContent` on an element looked up by ID if present.
+ */
+export function setText(id, text) {
+  const node = document.getElementById(id);
+  if (node) node.textContent = text;
+  return node;
+}
+
+/**
+ * Safely replaces `className` on an element looked up by ID if present.
+ */
+export function setClass(id, className) {
+  const node = document.getElementById(id);
+  if (node) node.className = className;
+  return node;
+}
+
+/**
+ * Formats a nullable value cleanly without repeated conditional branches.
+ */
+export function fmt(val, fallback = "N/A") {
+  return val !== null && val !== undefined ? String(val) : fallback;
 }
 
 export const TIER_STYLES = {
@@ -68,7 +88,6 @@ export function getTierStyle(tier) {
 
 export function formatShortTimestamp(isoString) {
   if (!isoString) return "Time unavailable";
-  // Handle YYYY-MM-DDTHH:MM strings cleanly without shifting timezone
   if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(isoString)) {
     return `${isoString.slice(0, 10)} ${isoString.slice(11, 16)}`;
   }

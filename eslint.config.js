@@ -1,9 +1,11 @@
 /**
- * ESLint flat configuration for VayuMitra (Node ES modules + Browser UI modules + Tests).
+ * ESLint flat configuration enforcing strict code-quality thresholds across
+ * VayuMitra backend services, frontend ES modules, and test suites.
  */
 
 const SHARED_RULES = {
   "constructor-super": "error",
+  "curly": ["error", "multi-line"],
   "eqeqeq": ["error", "always"],
   "no-const-assign": "error",
   "no-constant-condition": ["error", { checkLoops: false }],
@@ -20,6 +22,7 @@ const SHARED_RULES = {
   "no-irregular-whitespace": "error",
   "no-redeclare": "error",
   "no-self-assign": "error",
+  "no-shadow": "error",
   "no-undef": "error",
   "no-unreachable": "error",
   "no-unsafe-negation": "error",
@@ -28,6 +31,14 @@ const SHARED_RULES = {
   "prefer-const": "error",
   "use-isnan": "error",
   "valid-typeof": "error"
+};
+
+const STRICT_QUALITY_RULES = {
+  ...SHARED_RULES,
+  "complexity": ["error", 12],
+  "max-depth": ["error", 4],
+  "max-lines": ["error", { max: 300, skipBlankLines: true, skipComments: true }],
+  "max-lines-per-function": ["error", { max: 60, skipBlankLines: true, skipComments: true }]
 };
 
 export default [
@@ -40,7 +51,7 @@ export default [
     ]
   },
   {
-    files: ["server/**/*.js", "tests/**/*.js", "eslint.config.js"],
+    files: ["server/**/*.js", "eslint.config.js"],
     languageOptions: {
       ecmaVersion: 2024,
       sourceType: "module",
@@ -56,7 +67,7 @@ export default [
         setTimeout: "readonly"
       }
     },
-    rules: SHARED_RULES
+    rules: STRICT_QUALITY_RULES
   },
   {
     files: ["public/js/**/*.js"],
@@ -78,6 +89,25 @@ export default [
         setInterval: "readonly",
         setTimeout: "readonly",
         window: "readonly"
+      }
+    },
+    rules: STRICT_QUALITY_RULES
+  },
+  {
+    files: ["tests/unit/**/*.js"],
+    languageOptions: {
+      ecmaVersion: 2024,
+      sourceType: "module",
+      globals: {
+        AbortController: "readonly",
+        URL: "readonly",
+        clearInterval: "readonly",
+        clearTimeout: "readonly",
+        console: "readonly",
+        fetch: "readonly",
+        process: "readonly",
+        setInterval: "readonly",
+        setTimeout: "readonly"
       }
     },
     rules: SHARED_RULES

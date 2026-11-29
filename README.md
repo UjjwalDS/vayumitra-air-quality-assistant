@@ -33,9 +33,9 @@ VayuMitra separates **deterministic environmental science** from **LLM reasoning
 
 ## How the Solution Works
 
-1. **Data Fetching & Caching (`server/services/airQualityService.js`)**:
+1. **Data Fetching, Caching & Resilience (`server/services/airQualityService.js`, `payloadNormalizer.js`, `routes/apiRoutes.js`)**:
    - Queries **Open-Meteo Air Quality API** (`past_days=1&forecast_days=2` for trailing 24h/8h averages + 24h forward forecast), **Open-Meteo Weather API**, and **Open-Meteo Geocoding API**.
-   - Supports browser geolocation, city search + Indian presets, 10-minute in-memory TTL caching, last-known-good stale fallback, and an offline sample preview mode.
+   - Supports browser geolocation, city search + Indian presets, transient retry handling, 15-minute in-memory TTL caching, last-known-good stale fallback, automatic browser-direct Open-Meteo CORS fallback + `/api/air-quality/normalize` when cloud egress IPs are rate-limited, and an offline sample preview mode.
 2. **4-Page Animated Interface (`public/`)**:
    - **Overview & Live AQI**: Live local clock & last-updated badge, Hero AQI gauge, wind- & AQI-reactive animated **Vayu Companion** (puts on a contoured N95 respirator mask & visor as pollution rises, with wind-speed-scaled clouds/scarf and click-to-cheer dance), dynamic AQI sky scenes, 6 pollutant/weather KPI cards with individual sub-indices, 4-step Household Playbook, interactive **Daily Exposure Defense Audit** (`localStorage` persistence), and **Ask VayuMitra AI Assistant**.
    - **24h Forecast & Plan**: Interactive 24-hour trajectory bars and chronological Morning/Afternoon/Evening/Night plan.
@@ -46,10 +46,10 @@ VayuMitra separates **deterministic environmental science** from **LLM reasoning
 
 ## Architecture & Technology Stack
 
-- **Backend**: Node.js (`v24+`), Express, Helmet (strict CSP), `express-rate-limit`, `cors`, `zod`, `dotenv`
-- **AI SDK**: `@google/genai` (`gemini-4-hydrogen`, server-side API key only)
-- **Frontend**: Semantic HTML (`public/index.html`), compiled Tailwind CSS v3 (`tailwindcss` + `@tailwindcss/forms`), modular ES JavaScript (`public/js/`), custom SVG companion animations (`public/js/vayubot.js`)
-- **Testing**: `node --test` (18 unit/API tests) + Playwright (`@playwright/test`, Desktop/Tablet/Mobile E2E browser suite)
+- **Backend**: Node.js (`v24+`), Express (`server/index.js`, `routes/apiRoutes.js`), Helmet (strict CSP), `express-rate-limit`, `cors`, `zod`, `dotenv`
+- **AI SDK**: `@google/genai` (`gemini-4-hydrogen` with secondary failover & rule-based fallback, server-side API key only)
+- **Frontend**: Semantic HTML (`public/index.html`), compiled Tailwind CSS v3 (`tailwindcss` + `@tailwindcss/forms`), modular single-purpose ES modules (`public/js/`), custom SVG companion animations (`public/js/vayubot.js`)
+- **Quality & Testing**: Strict ESLint (`eslint.config.js`), `node --test` (unit & API tests across `tests/unit/*.test.js`), and Playwright (`@playwright/test`, Desktop/Tablet/Mobile E2E browser suite)
 
 ---
 
@@ -90,8 +90,9 @@ npm start
 ```
 On Windows you can also double-click `start-vayumitra.cmd` or run `npm.cmd run build:css && node server/index.js`, then open `http://localhost:3000`.
 
-### 4. Run Tests
+### 4. Run Quality Checks & Tests
 ```bash
-npm test          # 18 unit & API integration tests
+npm run lint      # Strict ESLint checks (complexity, max depth, module size)
+npm test          # Unit & API integration tests (tests/unit/*.test.js)
 npm run test:e2e  # Playwright Chromium E2E tests (Desktop, Tablet, Mobile)
 ```

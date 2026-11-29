@@ -372,4 +372,22 @@ describe("Air Quality Service, API Validation & Gemini Integration", () => {
       assert.equal(badNormRes.status, 400);
     });
   });
+
+  it("returns 502 with fallbackUrls when upstream server fetcher fails", async () => {
+    const app = createApp({
+      airQualityFetcher: async () => {
+        throw new Error("Upstream HTTP 429");
+      },
+      geminiSvc: createGeminiService({ apiKey: "" })
+    });
+
+    await withServer(app, async (baseUrl) => {
+      const res = await fetch(`${baseUrl}/api/air-quality?lat=28.6469&lon=77.3164`);
+      assert.equal(res.status, 502);
+      const body = await res.json();
+      assert.equal(body.canRetry, true);
+      assert.ok(body.fallbackUrls?.aqUrl?.includes("air-quality-api.open-meteo.com"));
+      assert.ok(body.fallbackUrls?.wxUrl?.includes("api.open-meteo.com"));
+    });
+  });
 });

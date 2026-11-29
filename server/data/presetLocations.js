@@ -90,13 +90,67 @@ const DIURNAL_PM25_SAMPLE = [
   112, 105, 118, 145, 180, 225, 275, 310, 325, 305, 275, 245
 ];
 
+function generateDemoSeries(now) {
+  const startHour = now.getHours();
+  const hourlyTimes = [];
+  const aqHourly = {
+    pm2_5: [], pm10: [], nitrogen_dioxide: [], ozone: [],
+    carbon_monoxide: [], sulphur_dioxide: [], european_aqi: [], us_aqi: []
+  };
+  const wxHourly = { temperature_2m: [], relative_humidity_2m: [], wind_speed_10m: [] };
+
+  // Include past 24 hours + next 24 hours (48h) so trailing 24h/8h CPCB averages work identically
+  for (let offset = -24; offset < 24; offset++) {
+    const d = new Date(now.getTime() + offset * 3600 * 1000);
+    const localHour = ((startHour + offset) % 24 + 24) % 24;
+    const dayStr = d.toISOString().slice(0, 10);
+    hourlyTimes.push(`${dayStr}T${String(localHour).padStart(2, "0")}:00`);
+
+    const p25 = DIURNAL_PM25_SAMPLE[localHour];
+    const isAfternoon = localHour >= 12 && localHour <= 15;
+    aqHourly.pm2_5.push(p25);
+    aqHourly.pm10.push(Math.round(p25 * 1.45));
+    aqHourly.nitrogen_dioxide.push(Math.round(35 + p25 / 10));
+    aqHourly.ozone.push(localHour >= 11 && localHour <= 16 ? 78 : 28);
+    aqHourly.carbon_monoxide.push(Math.round(1400 + p25 * 4));
+    aqHourly.sulphur_dioxide.push(18);
+    aqHourly.european_aqi.push(Math.min(140, Math.round(p25 / 2.2)));
+    aqHourly.us_aqi.push(Math.min(420, Math.round(p25 * 1.28)));
+
+    wxHourly.temperature_2m.push(isAfternoon ? 21.5 : localHour <= 6 ? 10.5 : 15.0);
+    wxHourly.relative_humidity_2m.push(isAfternoon ? 48 : 78);
+    wxHourly.wind_speed_10m.push(isAfternoon ? 9.5 : 3.2);
+  }
+
+  return { hourlyTimes, aqHourly, wxHourly };
+}
+
+function tagDemoStatuses(normalized, baseDate) {
+  normalized.metadata.dataType = "demo_simulation";
+  normalized.metadata.isDemo = true;
+  normalized.metadata.sources = ["VayuMitra Demonstration Dataset (Offline / Sample Winter Smog Profile)"];
+  normalized.location.gridCaveat =
+    `DEMONSTRATION MODE (${baseDate}): Sample winter pollution profile shown for offline preview or testing. Not live measurements or live forecast data.`;
+
+  for (const metric of Object.values(normalized.pollutants)) {
+    if (metric.status !== "unavailable") {
+      metric.status = "demo";
+      metric.source = "Demonstration Dataset";
+    }
+  }
+  for (const key of ["temperature", "humidity", "windSpeed", "surfacePressure"]) {
+    const metric = normalized.weather[key];
+    if (metric.status !== "unavailable") {
+      metric.status = "demo";
+      metric.source = "Demonstration Dataset";
+    }
+  }
+  return normalized;
+}
+
 /**
  * Generates an offline demonstration air-quality + weather dataset by feeding a
  * synthetic 48-hour diurnal smog profile through the shared normalizer.
- *
- * @param {Function} normalizeFn - Payload normalizer from airQualityService
- * @param {string} [locationLabel] - Label to display for the demo location
- * @returns {object} Normalized environmental dataset tagged as demo_simulation
  */
 export function createDemoDataset(
   normalizeFn,
@@ -104,44 +158,9 @@ export function createDemoDataset(
 ) {
   const now = new Date();
   const baseDate = now.toISOString().slice(0, 10);
-  const startHour = now.getHours();
-
-  const hourlyTimes = [];
-  const pm25Series = [];
-  const pm10Series = [];
-  const no2Series = [];
-  const o3Series = [];
-  const coSeries = [];
-  const so2Series = [];
-  const eaqiSeries = [];
-  const usAqiSeries = [];
-  const tempSeries = [];
-  const humSeries = [];
-  const windSeries = [];
-
-  // Include past 24 hours + next 24 hours (48h) so trailing 24h/8h CPCB averages work identically
-  for (let offset = -24; offset < 24; offset++) {
-    const d = new Date(now.getTime() + offset * 3600 * 1000);
-    const localHour = ((startHour + offset) % 24 + 24) % 24;
-    const hh = String(localHour).padStart(2, "0");
-    const dayStr = d.toISOString().slice(0, 10);
-    hourlyTimes.push(`${dayStr}T${hh}:00`);
-
-    const p25 = DIURNAL_PM25_SAMPLE[localHour];
-    pm25Series.push(p25);
-    pm10Series.push(Math.round(p25 * 1.45));
-    no2Series.push(Math.round(35 + p25 / 10));
-    o3Series.push(localHour >= 11 && localHour <= 16 ? 78 : 28);
-    coSeries.push(Math.round(1400 + p25 * 4));
-    so2Series.push(18);
-    eaqiSeries.push(Math.min(140, Math.round(p25 / 2.2)));
-    usAqiSeries.push(Math.min(420, Math.round(p25 * 1.28)));
-    tempSeries.push(localHour >= 12 && localHour <= 15 ? 21.5 : localHour <= 6 ? 10.5 : 15.0);
-    humSeries.push(localHour >= 12 && localHour <= 15 ? 48 : 78);
-    windSeries.push(localHour >= 12 && localHour <= 15 ? 9.5 : 3.2);
-  }
-
+  const { hourlyTimes, aqHourly, wxHourly } = generateDemoSeries(now);
   const curIdx = 24;
+
   const normalized = normalizeFn({
     aqData: {
       latitude: 28.647,
@@ -150,26 +169,16 @@ export function createDemoDataset(
       timezone_abbreviation: "IST",
       current: {
         time: hourlyTimes[curIdx],
-        pm2_5: pm25Series[curIdx],
-        pm10: pm10Series[curIdx],
-        nitrogen_dioxide: no2Series[curIdx],
-        ozone: o3Series[curIdx],
-        carbon_monoxide: coSeries[curIdx],
-        sulphur_dioxide: so2Series[curIdx],
-        european_aqi: eaqiSeries[curIdx],
-        us_aqi: usAqiSeries[curIdx]
+        pm2_5: aqHourly.pm2_5[curIdx],
+        pm10: aqHourly.pm10[curIdx],
+        nitrogen_dioxide: aqHourly.nitrogen_dioxide[curIdx],
+        ozone: aqHourly.ozone[curIdx],
+        carbon_monoxide: aqHourly.carbon_monoxide[curIdx],
+        sulphur_dioxide: aqHourly.sulphur_dioxide[curIdx],
+        european_aqi: aqHourly.european_aqi[curIdx],
+        us_aqi: aqHourly.us_aqi[curIdx]
       },
-      hourly: {
-        time: hourlyTimes,
-        pm2_5: pm25Series,
-        pm10: pm10Series,
-        nitrogen_dioxide: no2Series,
-        ozone: o3Series,
-        carbon_monoxide: coSeries,
-        sulphur_dioxide: so2Series,
-        european_aqi: eaqiSeries,
-        us_aqi: usAqiSeries
-      }
+      hourly: { time: hourlyTimes, ...aqHourly }
     },
     wxData: {
       latitude: 28.647,
@@ -178,42 +187,18 @@ export function createDemoDataset(
       timezone_abbreviation: "IST",
       current: {
         time: hourlyTimes[curIdx],
-        temperature_2m: tempSeries[curIdx],
-        relative_humidity_2m: humSeries[curIdx],
-        wind_speed_10m: windSeries[curIdx],
+        temperature_2m: wxHourly.temperature_2m[curIdx],
+        relative_humidity_2m: wxHourly.relative_humidity_2m[curIdx],
+        wind_speed_10m: wxHourly.wind_speed_10m[curIdx],
         wind_direction_10m: 315,
         surface_pressure: 1015.2
       },
-      hourly: {
-        time: hourlyTimes,
-        temperature_2m: tempSeries,
-        relative_humidity_2m: humSeries,
-        wind_speed_10m: windSeries
-      }
+      hourly: { time: hourlyTimes, ...wxHourly }
     },
     locationLabel,
     requestedLat: 28.6469,
     requestedLon: 77.3164
   });
 
-  normalized.metadata.dataType = "demo_simulation";
-  normalized.metadata.isDemo = true;
-  normalized.metadata.sources = ["VayuMitra Demonstration Dataset (Offline / Sample Winter Smog Profile)"];
-  normalized.location.gridCaveat =
-    `DEMONSTRATION MODE (${baseDate}): Sample winter pollution profile shown for offline preview or testing. Not live measurements or live forecast data.`;
-
-  for (const key of Object.keys(normalized.pollutants)) {
-    if (normalized.pollutants[key].status !== "unavailable") {
-      normalized.pollutants[key].status = "demo";
-      normalized.pollutants[key].source = "Demonstration Dataset";
-    }
-  }
-  for (const key of ["temperature", "humidity", "windSpeed", "surfacePressure"]) {
-    if (normalized.weather[key].status !== "unavailable") {
-      normalized.weather[key].status = "demo";
-      normalized.weather[key].source = "Demonstration Dataset";
-    }
-  }
-
-  return normalized;
+  return tagDemoStatuses(normalized, baseDate);
 }

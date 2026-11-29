@@ -2,15 +2,11 @@
  * Checklist readiness scoring and structured AI chat bubble renderers.
  */
 
-import { el } from "./domUtils.js";
+import { el, setText } from "./domUtils.js";
 
-/**
- * Renders the 5-item household defense checklist and binds toggle listeners.
- */
 export function renderChecklist(items = [], checkedIds = new Set(), onToggle) {
   const container = document.getElementById("checklist-container");
   if (!container) return;
-
   container.replaceChildren();
 
   for (const item of items) {
@@ -29,16 +25,18 @@ export function renderChecklist(items = [], checkedIds = new Set(), onToggle) {
     const textCol = el("div", "flex-1 flex flex-col gap-0.5");
     textCol.appendChild(el("span", "font-medium text-slate-900 leading-snug", item.label));
 
-    const statusSub = el(
-      "span",
-      `text-[10px] font-mono ${checkbox.checked ? "text-teal-700 font-semibold" : "text-slate-500"}`,
-      checkbox.checked ? `+${item.weight} pts (Completed)` : `+${item.weight} pts pending`
-    );
+    const getSubMeta = (done) => ({
+      text: done ? `+${item.weight} pts (Completed)` : `+${item.weight} pts pending`,
+      cls: `text-[10px] font-mono ${done ? "text-teal-700 font-semibold" : "text-slate-500"}`
+    });
+    const initMeta = getSubMeta(checkbox.checked);
+    const statusSub = el("span", initMeta.cls, initMeta.text);
     textCol.appendChild(statusSub);
 
     checkbox.addEventListener("change", () => {
-      statusSub.textContent = checkbox.checked ? `+${item.weight} pts (Completed)` : `+${item.weight} pts pending`;
-      statusSub.className = `text-[10px] font-mono ${checkbox.checked ? "text-teal-700 font-semibold" : "text-slate-500"}`;
+      const next = getSubMeta(checkbox.checked);
+      statusSub.textContent = next.text;
+      statusSub.className = next.cls;
       onToggle(item.id, checkbox.checked);
     });
 
@@ -49,9 +47,12 @@ export function renderChecklist(items = [], checkedIds = new Set(), onToggle) {
   updateChecklistScoreDisplay(items, checkedIds);
 }
 
-/**
- * Updates the readiness progress bar, ARIA value, and completion status text.
- */
+function getScoreBadgeMeta(score) {
+  if (score === 100) return { label: "Checklist Complete", cls: "text-emerald-700 font-semibold" };
+  if (score >= 60) return { label: "In Progress", cls: "text-teal-700 font-semibold" };
+  return { label: "Needs Attention", cls: "text-amber-700 font-semibold" };
+}
+
 export function updateChecklistScoreDisplay(items = [], checkedIds = new Set()) {
   let totalWeight = 0;
   let completedWeight = 0;
@@ -66,44 +67,25 @@ export function updateChecklistScoreDisplay(items = [], checkedIds = new Set()) 
 
   const score = totalWeight > 0 ? Math.round((completedWeight / totalWeight) * 100) : 0;
 
-  const display = document.getElementById("defense-score-display");
+  setText("defense-score-display", `${score} / 100`);
   const bar = document.getElementById("defense-progress-bar");
-  const roleEl = document.getElementById("defense-progress-role");
-  const statusText = document.getElementById("defense-status-text");
-  const pendingText = document.getElementById("defense-pending-text");
-
-  if (display) display.textContent = `${score} / 100`;
   if (bar) bar.style.width = `${score}%`;
-  if (roleEl) roleEl.setAttribute("aria-valuenow", String(score));
+  document.getElementById("defense-progress-role")?.setAttribute("aria-valuenow", String(score));
 
-  if (pendingText) {
-    pendingText.textContent =
-      pendingCount === 0
-        ? "All household actions completed"
-        : `${pendingCount} action${pendingCount > 1 ? "s" : ""} remaining`;
-  }
+  const pendingLabel = pendingCount === 0
+    ? "All household actions completed"
+    : `${pendingCount} action${pendingCount > 1 ? "s" : ""} remaining`;
+  setText("defense-pending-text", pendingLabel);
 
+  const statusText = document.getElementById("defense-status-text");
   if (statusText) {
-    statusText.replaceChildren();
-    statusText.appendChild(document.createTextNode("Status: "));
-    const strong = el(
-      "strong",
-      score === 100
-        ? "text-emerald-700 font-semibold"
-        : score >= 60
-          ? "text-teal-700 font-semibold"
-          : "text-amber-700 font-semibold",
-      score === 100 ? "Checklist Complete" : score >= 60 ? "In Progress" : "Needs Attention"
-    );
-    statusText.appendChild(strong);
+    const badge = getScoreBadgeMeta(score);
+    statusText.replaceChildren(document.createTextNode("Status: "), el("strong", badge.cls, badge.label));
   }
 
   return { score, pendingCount, total: items.length };
 }
 
-/**
- * Appends a right-aligned user question bubble to the chat feed.
- */
 export function appendUserChatBubble(container, text) {
   const wrap = el("div", "flex flex-col items-end gap-1");
   const bubble = el("div", "max-w-[88%] p-3 rounded-xl rounded-tr-xs bg-primary text-white leading-relaxed", text);
@@ -113,70 +95,14 @@ export function appendUserChatBubble(container, text) {
   container.scrollTop = container.scrollHeight;
 }
 
-/**
- * Appends a structured assistant response card (Gemini AI or deterministic fallback)
- * with copy-to-clipboard support and caution badges.
- */
-export function appendAssistantChatBubble(container, responsePayload) {
-  const s = responsePayload?.structured || {};
-  const isFallback = Boolean(responsePayload?.isFallback);
-
-  const wrap = el("div", "flex flex-col items-start gap-1");
-  const borderClass =
-    s.cautionLevel === "high" ? "border-error" : s.cautionLevel === "low" ? "border-emerald-600" : "border-teal-600";
-
-  const card = el(
-    "div",
-    `max-w-[98%] p-3.5 rounded-xl rounded-tl-xs bg-surface-container-low text-slate-800 leading-relaxed border-l-4 ${borderClass} space-y-2`
-  );
-
-  // Header badges
-  const head = el("div", "flex flex-wrap items-center justify-between gap-1 text-[10px] font-mono");
-  const modeBadge = el(
-    "span",
-    `font-bold uppercase px-1.5 py-0.5 rounded ${isFallback ? "bg-amber-100 text-amber-900" : "bg-teal-100 text-teal-900"}`,
-    isFallback ? "Rule-Based Fallback (Gemini Unavailable)" : `Gemini AI (${responsePayload.model || "configured"})`
-  );
-  const cautionBadge = el("span", "text-slate-600 uppercase font-semibold", `Caution: ${s.cautionLevel || "moderate"}`);
-  head.append(modeBadge, cautionBadge);
-  card.appendChild(head);
-
-  if (isFallback && responsePayload.fallbackReason) {
-    card.appendChild(el("div", "text-[10px] text-amber-900 font-mono", responsePayload.fallbackReason));
-  }
-
-  const addSection = (title, body) => {
-    if (!body) return;
-    const p = el("p", "text-xs leading-relaxed text-slate-800");
-    p.append(el("strong", "text-slate-900", `${title}: `), document.createTextNode(body));
-    card.appendChild(p);
-  };
-
-  addSection("Direct Answer", s.directAnswer);
-  addSection("Recommendation", s.recommendation);
-  addSection("Reasoning", s.reasoning);
-  addSection("Data Used", s.relevantDataUsed);
-  addSection("Limitations", s.limitations);
-
-  if (Array.isArray(s.sources) && s.sources.length > 0) {
-    addSection("Sources", s.sources.join(" • "));
-  }
-  if (s.medicalDisclaimer) {
-    card.appendChild(el("p", "text-[10px] text-slate-600 italic", s.medicalDisclaimer));
-  }
-
-  const copyBar = el(
-    "div",
-    "p-2 rounded bg-surface-container-lowest border border-outline-variant/60 text-[11px] text-teal-900 flex items-center justify-between gap-2"
-  );
+function buildCopySummaryBar(s) {
+  const copyBar = el("div", "p-2 rounded bg-surface-container-lowest border border-outline-variant/60 text-[11px] text-teal-900 flex items-center justify-between gap-2");
   const copyStatus = el("span", "font-mono text-[10px] text-slate-600", "Copy structured summary");
-  const copyBtn = el(
-    "button",
-    "text-slate-500 hover:text-slate-900 p-1 rounded focus-visible:ring-2 focus-visible:ring-primary flex items-center gap-1"
-  );
+  const copyBtn = el("button", "text-slate-500 hover:text-slate-900 p-1 rounded focus-visible:ring-2 focus-visible:ring-primary flex items-center gap-1");
   copyBtn.type = "button";
   copyBtn.title = "Copy assistant response";
   copyBtn.setAttribute("aria-label", "Copy assistant response");
+
   const copyIcon = el("span", "material-symbols-outlined text-sm", "content_copy");
   copyIcon.setAttribute("aria-hidden", "true");
   copyBtn.appendChild(copyIcon);
@@ -191,9 +117,7 @@ export function appendAssistantChatBubble(container, responsePayload) {
 
   copyBtn.addEventListener("click", async () => {
     try {
-      if (!navigator.clipboard?.writeText) {
-        throw new Error("Clipboard API unavailable");
-      }
+      if (!navigator.clipboard?.writeText) throw new Error("Clipboard API unavailable");
       await navigator.clipboard.writeText(plainTextToCopy);
       copyIcon.textContent = "check";
       copyStatus.textContent = "Copied!";
@@ -208,17 +132,61 @@ export function appendAssistantChatBubble(container, responsePayload) {
   });
 
   copyBar.append(copyStatus, copyBtn);
-  card.appendChild(copyBar);
+  return copyBar;
+}
+
+function buildAssistantHeader(responsePayload, cautionLevel, isFallback) {
+  const head = el("div", "flex flex-wrap items-center justify-between gap-1 text-[10px] font-mono");
+  const modeCls = isFallback ? "bg-amber-100 text-amber-900" : "bg-teal-100 text-teal-900";
+  const modeLabel = isFallback ? "Rule-Based Fallback (Gemini Unavailable)" : `Gemini AI (${responsePayload.model || "configured"})`;
+  head.append(
+    el("span", `font-bold uppercase px-1.5 py-0.5 rounded ${modeCls}`, modeLabel),
+    el("span", "text-slate-600 uppercase font-semibold", `Caution: ${cautionLevel}`)
+  );
+  return head;
+}
+
+function appendStructuredSections(card, s) {
+  const sourcesText = Array.isArray(s.sources) && s.sources.length ? s.sources.join(" • ") : "";
+  for (const [title, body] of [
+    ["Direct Answer", s.directAnswer],
+    ["Recommendation", s.recommendation],
+    ["Reasoning", s.reasoning],
+    ["Data Used", s.relevantDataUsed],
+    ["Limitations", s.limitations],
+    ["Sources", sourcesText]
+  ]) {
+    if (!body) continue;
+    const p = el("p", "text-xs leading-relaxed text-slate-800");
+    p.append(el("strong", "text-slate-900", `${title}: `), document.createTextNode(body));
+    card.appendChild(p);
+  }
+}
+
+export function appendAssistantChatBubble(container, responsePayload) {
+  const payload = responsePayload || {};
+  const s = payload.structured || {};
+  const isFallback = Boolean(payload.isFallback);
+  const borderMap = { high: "border-error", low: "border-emerald-600" };
+  const borderClass = borderMap[s.cautionLevel] || "border-teal-600";
+
+  const card = el(
+    "div",
+    `max-w-[98%] p-3.5 rounded-xl rounded-tl-xs bg-surface-container-low text-slate-800 leading-relaxed border-l-4 ${borderClass} space-y-2`
+  );
+  card.appendChild(buildAssistantHeader(payload, s.cautionLevel || "moderate", isFallback));
+  if (isFallback && payload.fallbackReason) {
+    card.appendChild(el("div", "text-[10px] text-amber-900 font-mono", payload.fallbackReason));
+  }
+
+  appendStructuredSections(card, s);
+  if (s.medicalDisclaimer) card.appendChild(el("p", "text-[10px] text-slate-600 italic", s.medicalDisclaimer));
+  card.appendChild(buildCopySummaryBar(s));
 
   const timeStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-  wrap.append(
-    card,
-    el(
-      "span",
-      "text-[10px] text-slate-500 font-mono ml-1",
-      `${timeStr} • ${isFallback ? "Deterministic Fallback" : "Gemini Structured Output"}`
-    )
-  );
+  const footerText = `${timeStr} • ${isFallback ? "Deterministic Fallback" : "Gemini Structured Output"}`;
+  const wrap = el("div", "flex flex-col items-start gap-1");
+  wrap.append(card, el("span", "text-[10px] text-slate-500 font-mono ml-1", footerText));
   container.appendChild(wrap);
   container.scrollTop = container.scrollHeight;
 }
